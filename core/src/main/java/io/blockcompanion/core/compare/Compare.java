@@ -37,6 +37,12 @@ public final class Compare {
     private static final Set<String> SHAPE_PROPERTIES = Set.of("facing", "axis", "half", "type", "rotation", "hinge", "part", "face",
             "attachment", "orientation", "horizontal_facing", "vertical_direction", "hanging");
 
+    /**
+     * Soil the game swaps by itself: grass and mycelium die to dirt under a block, and grow back over dirt in the open.
+     * Dirt where one of them is wanted (or the other way round) is correct, as nobody can keep it from changing.
+     */
+    private static final Set<String> SPREADS_OVER_DIRT = Set.of("grass_block", "mycelium");
+
     private static final Map<Pair, Result> CACHE = new ConcurrentHashMap<>();
 
     private record Pair(BlockState expected, BlockState actual) {
@@ -59,11 +65,19 @@ public final class Compare {
         boolean wantAir = expected.isAir();
         boolean haveAir = isAirLike(actual);
         if (wantAir) return haveAir ? Result.EMPTY : Result.EXTRA;
-        if (!expected.name().equals(actual.name())) return haveAir ? Result.MISSING : Result.WRONG;
+        if (!expected.name().equals(actual.name())) {
+            if (haveAir) return Result.MISSING;
+            return sameSoil(expected, actual) || sameSoil(actual, expected) ? Result.CORRECT : Result.WRONG;
+        }
         for (String prop : SHAPE_PROPERTIES) {
             String want = expected.get(prop);
             if (want != null && actual.has(prop) && !Objects.equals(want, actual.get(prop))) return Result.WRONG;
         }
         return Result.CORRECT;
+    }
+
+    private static boolean sameSoil(BlockState spreading, BlockState dirt) {
+        return spreading.namespace().equals("minecraft") && SPREADS_OVER_DIRT.contains(spreading.path())
+                && dirt.namespace().equals("minecraft") && dirt.path().equals("dirt");
     }
 }

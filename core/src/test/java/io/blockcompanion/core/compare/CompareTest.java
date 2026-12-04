@@ -43,4 +43,16 @@ class CompareTest {
         assertThat(cmp("oak_log[axis=y]", "oak_log[axis=x]")).isEqualTo(WRONG);
         assertThat(cmp("stone_slab[type=top,waterlogged=false]", "stone_slab[type=bottom,waterlogged=false]")).isEqualTo(WRONG);
     }
+
+    @Test
+    void grassAndDirtSwapByThemselves() {
+        assertThat(cmp("grass_block[snowy=false]", "dirt")).isEqualTo(CORRECT);
+        assertThat(cmp("mycelium[snowy=false]", "dirt")).isEqualTo(CORRECT);
+        assertThat(cmp("dirt", "grass_block[snowy=false]")).isEqualTo(CORRECT);
+        assertThat(cmp("grass_block[snowy=false]", "air")).isEqualTo(MISSING);
+        assertThat(cmp("grass_block[snowy=false]", "coarse_dirt")).isEqualTo(WRONG);
+        assertThat(cmp("grass_block[snowy=false]", "mycelium[snowy=false]")).isEqualTo(WRONG);
+        assertThat(cmp("farmland[moisture=0]", "dirt")).isEqualTo(WRONG);
+        assertThat(cmp("air", "dirt")).isEqualTo(EXTRA);
+    }
 }
