@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * The live link to BlockDesigner, as rows for an {@link OptionList}: whether the link is off, waiting or connected (and
  * to which app), the project BlockDesigner sent, Start / Stop, Get project, Send status, and the link's options. Shown on
- * the schematic screen's BlockDesigner step and on the settings screen's BlockDesigner tab.
+ * the settings screen's BlockDesigner link section.
  */
 final class LinkPanel {
     private LinkPanel() {

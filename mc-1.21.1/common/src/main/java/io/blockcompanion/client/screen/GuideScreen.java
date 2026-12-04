@@ -52,10 +52,10 @@ public final class GuideScreen extends Screen {
             new Page("Materials and AutoBuild", List.of(
                     "{resources} lists what the build still needs against your inventory and linked chests.",
                     "Hold the {tool} and {link}+right-click a chest to link it; its contents count as materials.",
-                    "When your chests hold everything, Start AutoBuild in the menu's Resources step builds it for you, block by block.")),
+                    "When your chests hold everything, AutoBuild... on the schematic screen builds it for you, block by block.")),
             new Page("Save and BlockDesigner", List.of(
                     "With the {tool}, {corner}+left-click one corner and {corner}+right-click the other (or {select_corner} on each), then {save} saves the region as a .schem that BlockDesigner opens.",
-                    "With BlockDesigner's BlockCompanion Plugin, the menu's BlockDesigner step links the game and the app live: send projects in and see what is built.")),
+                    "With BlockDesigner's BlockCompanion Plugin, Start link (schematic screen, Advanced mode) links the game and the app live: send projects in and see what is built.")),
             new Page("That's it", List.of(
                     "Every option, the HUD layout and all the keys are in the settings: the menu's Settings button opens them.",
                     "This guide is there too. Happy building!")));

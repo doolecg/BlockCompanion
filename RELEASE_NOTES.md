@@ -1,3 +1,30 @@
+# BlockCompanion 0.4.7
+
+A simpler look: the screens and the HUD now have a Simple and an Advanced mode. For Minecraft 1.21.1, 26.2 and 26.3 on
+Fabric and NeoForge, and the Paper plugin.
+
+## New
+- **Simple and Advanced mode:** one Mode button at the bottom of the schematic screen and of Settings (`ui.mode` in
+  the config file). Simple, the default, shows what you need while building; Advanced shows every detail and option.
+- **One schematic screen:** your schematics on the left (This computer or Server, In this world, Files), the one you
+  picked on the right. The Source, Placement, Resources and BlockDesigner steps and Back / Next are gone.
+- **AutoBuild dialog:** AutoBuild... opens a small window with Speed, Blocks in the way and Order (More options...
+  for the rest, all of them in Advanced), Cancel and Start.
+
+## Changed
+- **Materials** (was Resources): You have and To get columns, the rest in each row's tooltip; finished items can be
+  hidden. Advanced adds To place and a bar per row.
+- **Settings:** a Basics page with the common switches in two columns and a Keys page with the keys you use while
+  building. Advanced adds every key and a More page that opens each full section.
+- **Info and tool panels:** shorter; the tool panel lists only what works on what you aim at.
+- **Lock** is one button: Off, Position, In place, Everything.
+
+## Fixed
+- Dirt counts as correct where grass or mycelium is wanted, and the reverse: they turn into each other in the world,
+  so finished builds no longer slowly count as wrong.
+
+---
+
 # BlockCompanion 0.4.6
 
 Lighter ghosts on big builds, and a way to limit how far from you the mod acts. For Minecraft 1.21.1, 26.2 and 26.3 on

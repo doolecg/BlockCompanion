@@ -67,19 +67,20 @@ release has one jar per loader and Minecraft version:
 - **BlockDesigner's formats first:** BlockDesigner projects (`.bdproj`) and Sponge schematics (`.schem`, v2 and v3)
   are the main formats, so you don't need Litematica or Create files. Litematica (`.litematic`) and vanilla structure
   (`.nbt`) files still load. [Formats](docs/formats.md) explains the choice.
-- **The schematic screen (B)** walks through four steps, each usable on its own:
-  1. **Source:** every schematic in `blockcompanion/schematics` (subfolders included; projects and `.schem` files first,
-     marked green), or on a BlockCompanion server the schematics and placements shared there. **Load** puts one just in
-     front of you, **Unload** removes every copy of it from the world, **Delete** removes the file (after asking);
-     **From BlockDesigner** asks the app for the project it has open.
-  2. **Placement:** what is loaded in this world, where it is, how far it is built and whether it is locked, with lock
-     presets (unlocked, position, in place, everything), show / hide, bring here, turn, mirror, follow BlockDesigner
-     (Live), **Unload** and **Edit in BlockDesigner**.
-  3. **Resources:** what the build still needs against your inventory and linked chests (the same list as **N**).
-  4. **BlockDesigner:** the live link: off, waiting or connected (and to which app), the linked project, Start / Stop,
-     Get project and Send now.
+- **The schematic screen (B)** is one screen. On the left, **In this world** (what is loaded) and **Files** (every
+  schematic in `blockcompanion/schematics`, subfolders included, read again each time the screen opens); on a
+  BlockCompanion server, **This computer** / **Server** switches to the schematics and placements shared there. The
+  buttons under the list follow what is picked: a file has **Load** (just in front of you) and **Delete** (after
+  asking), a placement **Unload**, and **Open folder** opens the folder. On the right is the picked placement: its
+  progress, blocks left, **Bring here**, **Turn 90°**, **Mirror** and **Lock**, then **Materials** and **AutoBuild...**
+  at the bottom (and **Edit in BlockDesigner** while the app is connected).
+- **Simple and Advanced:** the **Mode** button (schematic screen and settings, `ui.mode`) picks how much the screens
+  show. Simple, the default, shows what you act on. Advanced adds coordinates, turn and mirror state, file types and
+  sizes, placed / left / chest counts, the **View** and **Live** buttons, the BlockDesigner link (**Start link** /
+  **Get project**, **Send now**), the To place column and bars in Materials, all of AutoBuild's options at once, more
+  in the info panel and the tool panel, and the settings' **More** page. Nothing is switched off in Simple.
 - **Locking:** so a schematic can't be knocked out of place: **Position**, **In place** (position, turning and
-  mirroring) or **Everything** (the layer view too), from the Placement step or with **Y** on the box you look at. A locked box
+  mirroring) or **Everything** (the layer view too), with the **Lock** button (each click steps to the next) or with **Y** on the box you look at. A locked box
   has a blue outline, and scrolling or **M** on it says what is locked.
 - **Whole projects:** a `.bdproj` loads as one schematic: its visible layers merged, each with its own offset, rotation
   and mirror as in BlockDesigner. Hidden layers are left out. Hover a project in the list to see its layers.
@@ -93,7 +94,7 @@ release has one jar per loader and Minecraft version:
   kept for each world and server, and come back when you rejoin.
 
 <p align="center">
-  <img src="docs/images/promo/04-placement.png" alt="Schematic screen, Placement: locks, turn, mirror, bring here" width="760">
+  <img src="docs/images/promo/04-placement.png" alt="Schematic screen: locks, turn, mirror, bring here" width="760">
 </p>
 
 ### A clean view
@@ -139,14 +140,17 @@ release has one jar per loader and Minecraft version:
   block. The info panel shows "Auto place on" (or why it's paused). Servers can switch it off on its own.
 - **Pick block** (middle click) on a ghost selects its item from your hotbar or inventory (in creative it makes one).
 - **Info panel** in the bottom left, in the game's tooltip frame: the schematic, a bar that fills red, orange, yellow,
-  green with how many blocks are left (and wrong), the current layer's own bar while you step through layers, the
-  block in your hand with how many are left and how many your chests hold, and what is locked. Chunks you walked away
+  green, how many blocks are wrong (when any are), and the current layer's own bar while you step through layers. In
+  Advanced mode it adds how many blocks are left, the block in your hand with how many are left and how many your
+  chests hold, and a status line (what is locked, easy place, chests). Chunks you walked away
   from keep their last known state.
 - **Crosshair hint:** small text just left of the crosshair, no background: what a wrong block should be ("Should be
   Oak Stairs · facing north"), or which block the ghost you look at is.
-- **Tool panel** in the bottom right while the stick is in your hand, in the same frame as the info panel: the tool's
-  mode, what it does, and the stick's controls (Shift+scroll, Ctrl+scroll, corners, clearing, linking chests).
-- **Move and size the HUD** like Xaero's minimap: the HUD editor (from the settings screen's HUD tab) lets you drag the
+- **Tool panel** in the bottom right while the stick is in your hand, in the same frame as the info panel: only the
+  controls that work on what you look at. A box: Shift+scroll moves it, Ctrl+scroll turns it. A chest: Ctrl+right-click
+  links it. The selection: O saves it, Shift+right-click clears it. Nothing: Alt+click marks the corners. Advanced mode
+  adds the tool's mode to its title, mirror (M), undo, moving the selection and both corner clicks.
+- **Move and size the HUD** like Xaero's minimap: the HUD editor (**HUD layout** on the settings' Basics page) lets you drag the
   info panel, the hint and the tool panel anywhere, scroll or slide to size them, and switch any of them off. They keep to the side of the
   screen you put them on.
 - **Material helper:** holding a block gently marks the nearest ghosts that need it and shows how many are left.
@@ -193,36 +197,38 @@ release has one jar per loader and Minecraft version:
   one and everything below it); **Insert** switches to **one level** at a time. While you're not seeing them all, the
   corner shows the current level and how far it is built. Finishing the current level steps to the next one.
 
-### Resources
+### Materials
 
-- **N** opens the list of every item the build needs (a loaded project counts its visible layers): how many, how many
-  are **placed** already, how many you carry, how many your **linked chests** hold, and how many are **still to get**
-  (needed − placed − carried − in chests), most still to get first. Each row has a bar that fills red to green as the
-  item is covered. It follows the live progress, your inventory and your chests by itself; buttons pick the
-  schematic, switch between the whole build and the visible layers, and **Refresh** counts again now. Hover a row for the amount in stacks and
-  shulker boxes.
+- **N** (or **Materials** on the schematic screen) lists every item the build still needs (a loaded project counts its
+  visible layers): what **you have** (carried and in your **linked chests**) and what is **still to get** (needed −
+  placed − carried − in chests), most still to get first. Advanced mode adds a **To place** column and a bar per row
+  that fills red to green as the item is covered. Hover a row for every count: needed, placed, carried, in chests, and
+  what is still to get in stacks and shulker boxes. Items with every block placed are hidden unless **Finished:
+  Shown**. It follows the live progress, your inventory and your chests by itself; buttons pick the schematic (with
+  two or more loaded) and switch between the whole build and the visible layers.
 - **Linked chests:** hold the stick and **Ctrl+right-click** a chest (or barrel, shulker box...) to link it, again to
   unlink. What's inside is counted when you link it and each time you close it after opening it, and stays as it was
   until you open it again. What AutoBuild and easy place's restock take out comes off the count by itself. On a
   server without BlockCompanion only chests you open are counted. They count as materials here, in the info panel and in
   BlockCompanion Plugin. It counts items the way BlockCompanion Plugin does: a double slab
   is two slabs, a door one item, crops their seeds, wall torches torches.
-- **AutoBuild:** when your linked chests hold everything a placement still needs, **Start AutoBuild** in the
-  schematic screen's Resources step has the server build it for you, like Create's Schematicannon: block by block, each
-  block's item taken out of your chests as it goes down. Hover the button to see what is short ("Short: 12 oak planks,
+- **AutoBuild:** when your linked chests hold everything a placement still needs, **AutoBuild...** on the schematic
+  screen opens a small dialog whose **Start** has the server build it for you, like Create's Schematicannon: block by block, each
+  block's item taken out of your chests as it goes down. The dialog says whether it is ready ("Ready: 10,730 blocks, 5 per second") or what is short ("Short: 12 oak planks,
   3 glass"). In creative it needs no chests and takes nothing. Doors, beds and tall plants go down whole, as one item;
   anything that can't stand where it is (sand over a hole) is skipped. Like the Schematicannon it sets blocks without
   updating their neighbours, so water doesn't flow into a gap and redstone next to the build stays quiet while it
   works. It builds only in loaded chunks, pauses when an
-  item runs out (refill a chest and press **Resume**), and shows "AutoBuild: 340 / 1,200" on the action bar and next to
-  its **Pause** / **Resume** and **Stop** buttons. When it's done you hear a bell and read "AutoBuild finished: Castle
-  (N placed, M skipped)". The **Options** button next to it sets how one build runs (they start from the defaults in
-  Settings, AutoBuild section, and a change reaches a build that is already running):
+  item runs out (refill a chest and press **Resume**), and shows "AutoBuild: 340 / 1,200" on the action bar and over
+  its **Pause** / **Resume** and **Stop** buttons on the schematic screen. When it's done you hear a bell and read "AutoBuild finished: Castle
+  (N placed, M skipped)". The dialog also sets how one build runs (the options start from the defaults in
+  Settings, More, AutoBuild defaults, and a change reaches a build that is already running). Simple mode shows Speed,
+  Blocks in the way and Order, and **More options...** shows the rest; Advanced shows all of them:
   - **Speed:** blocks a second, 1 to 200 (5 by default); the server may allow less.
   - **Order:** **Bottom up** (layer by layer from the lowest, the default), **Top down** (blocks that need support
     below wait for one last bottom-up pass at the end), **Nearest first** (the blocks closest to you, following you as
     you move) or **By block** (all of one kind, then the next, each bottom up).
-  - **Replace:** **Empty spots only** (the default) never breaks a block: a different block in the way is skipped and
+  - **Blocks in the way:** **Leave them** (the default) never breaks a block: a different block in the way is skipped and
     counted. **Replace solid** breaks solid blocks in the way (stone, dirt, planks) to put the schematic's block there,
     but leaves plants, torches, signs and anything holding items. **Replace all** breaks any block in the way, chests
     too. **Replace and clear** also clears blocks standing where the schematic has air. Bedrock, barriers, portals and
@@ -230,22 +236,23 @@ release has one jar per loader and Minecraft version:
     and on the ground when they are full; in creative nothing drops but a container's contents.
   - **Ignore air** (on by default): the schematic's air is never touched. Switching it off is what clears air (it sets
     **Replace and clear**, and picking that mode switches it off).
-  - **Skip missing** (off by default): a block your chests have no items for is skipped instead of pausing the build,
+  - **Skip missing items** (off by default): a block your chests have no items for is skipped instead of pausing the build,
     and AutoBuild starts even when something is short.
   - **Radius:** only the part of the schematic within that many blocks of you (8 to 128), following you as you move;
     the rest waits until you come near. **Whole schematic** by default.
   - **Only build:** **Everything**, or **Block in hand**: only the blocks placed with the item you hold when it starts,
     all of them ("build all of these").
 
-  **Use defaults** goes back to the Settings defaults, **Save as defaults** makes these the defaults. AutoBuild runs on
+  **Cancel** puts the options back as they were when the dialog opened, **Save as default** (Advanced, or after More
+  options...) makes these the defaults. AutoBuild runs on
   the server, so it needs BlockCompanion there: always in singleplayer, and the mod or the Paper plugin on a server,
   where the owner can turn it off (`allowAutoBuild`), decide who may use it (operators by default on a dedicated
   server, `blockcompanion.autobuild` on Paper), cap its speed (`autoBuildMaxBlocksPerSecond`), allow breaking blocks
   (`autoBuildReplace`: nothing by default on a server, everything in singleplayer) and keep it within a radius of the
   player (`autoBuildMaxRadius`). When the server allows less than you picked, it says so as the build starts.
 - **Live link to BlockDesigner:** while it runs, BlockDesigner's BlockCompanion Plugin finds the game, sends projects to it
-  and follows your placements, progress and linked chests. Start and stop it on the schematic screen's BlockDesigner
-  step (or the settings); **Start with the game** decides whether it starts by itself. See the
+  and follows your placements, progress and linked chests. Start and stop it on the schematic screen in Advanced mode (or in
+  Settings, More, BlockDesigner link); **Start with the game** decides whether it starts by itself. See the
   [link protocol](docs/link-protocol.md).
 - **BlockCompanion Plugin link (files):** the progress of each loaded schematic is written to
   `~/.blockcompanion/progress/` for BlockDesigner's BlockCompanion Plugin. The [progress file format](docs/progress-format.md)
@@ -269,8 +276,8 @@ this computer; the [link protocol](docs/link-protocol.md) describes how.
   tick the ones projects go to.
 - **Live:** with Live on in BlockCompanion Plugin, every change you make in BlockDesigner reaches the game a moment later and
   the ghosts follow. Each loaded project has its own **Live** switch in the schematic list.
-- **Grab from BD** in the schematic list (or its key) asks BlockDesigner for the project it has open.
-- **Edit in BlockDesigner** (top right of a placement on the schematic screen's Placement step) opens that schematic
+- **Get project** on the schematic screen (Advanced mode, or its key) asks BlockDesigner for the project it has open.
+- **Edit in BlockDesigner** (on the schematic screen, while the app is connected) opens that schematic
   in BlockDesigner as its project. The placement then follows it where it stands: same position, turn, mirroring and
   locks, with Live on, so every change you make in BlockDesigner shows up on it. Needs the app connected (and a Resource
   Tracker that knows edits).
@@ -289,14 +296,21 @@ this computer; the [link protocol](docs/link-protocol.md) describes how.
 
 ### Settings
 
-The settings screen (its key, the schematic screen's **Settings** button, Mod Menu or NeoForge's mod list) lists its
-sections down the left: **Ghosts**, **Building**, **AutoBuild**, **HUD**, **Effects**, **Colours**, **Keys**,
-and **BlockDesigner**. Each section is one scrolling column with an option per row: its name and a short description on the left,
-its control on the right. A change applies at once and is saved, **Reset** puts a section back to its defaults, and the
-screen opens on the section you last used.
+The settings screen (its key, the schematic screen's **Settings** button, Mod Menu or NeoForge's mod list) has pages
+along the top: **Basics** and **Keys**, and in Advanced mode **More**. A change applies at once and is saved, **Reset
+all** puts everything back to its defaults (it asks for a second click), and the screen opens on the page you last used.
 
-- **Keys:** every BlockCompanion key, rebindable right there: click it, press the new key or mouse button (Esc leaves it
-  unbound); a key another action also uses shows red, with which one. **Controls...** opens the game's own screen.
+- **Basics:** the common switches in two columns, names only (hover one for what it does): ghost opacity and draw
+  distance, easy place, auto place, the info panel, the HUD layout, sparkles and sounds. Advanced adds the colour set,
+  the material helper, counting linked chests, the tool panel, the crosshair hint and celebrations.
+- **More** (Advanced): every section on its own, each one scrolling column with an option per row (its name and a
+  short description on the left, its control on the right) and its own **Reset section**: **Ghost look**, **Every
+  colour**, **Building and the stick**, **On screen**, **Effects, one by one**, **AutoBuild defaults** and
+  **BlockDesigner link**.
+- **Keys:** Simple mode lists the six keys used while building (schematics, materials, easy place, layer up and down,
+  cycle view); Advanced lists every BlockCompanion key with its **Reset**. Rebind right there: click it, press the new
+  key or mouse button (Esc leaves it unbound); a key another action also uses shows red, with which one. **Controls...**
+  opens the game's own screen.
 
 - **Colours:** every colour in the world view can be changed: the ghost tint, wrong and in-the-way blocks, the
   material helper's marks, the chest and sign outline, the boxes (selected, looked at, locked) and the save selection.
@@ -326,7 +340,7 @@ Everything is also in `config/blockcompanion.properties` (written with the defau
 | `tool.requiredToMove`, `tool.mode` | true, MOVE | moving only with the tool in hand; what the move modifier does (`MOVE` or `MIRROR`) |
 | `tool.corner.modifier`, `tool.clear.modifier`, `tool.link.modifier` | ALT, SHIFT, CTRL | held while clicking with the tool: corners (left 1, right 2), clearing the selection, linking a chest |
 | `boxes.show` | tool | `tool`: boxes only while the selection tool is held; `always` |
-| `color.ghost`, `color.wrong`, `color.extra`, `color.helper`, `color.blockEntity`, `color.box`, `color.boxHover`, `color.boxLocked`, `color.selection` | see the Colours tab | the colours, as `#RRGGBB` |
+| `color.ghost`, `color.wrong`, `color.extra`, `color.helper`, `color.blockEntity`, `color.box`, `color.boxHover`, `color.boxLocked`, `color.selection` | see Settings, More, Every colour | the colours, as `#RRGGBB` |
 | `easyPlace.autoPick` | true | easy place takes the block from the inventory when it isn't in hand |
 | `easyPlace.auto`, `easyPlace.autoRate` | false, 4 | auto place, and its most blocks a second (1 to 20) |
 | `hud.hint`, `hud.toolPanel` | true, true | the small hint left of the crosshair; the tool panel while the stick is in hand |
@@ -340,6 +354,7 @@ Everything is also in `config/blockcompanion.properties` (written with the defau
 | `autoBuild.radius` | 0 | build only within this many blocks of you (0: the whole schematic) |
 | `autoBuild.only` | all | `all`, or `held`: only the block in your hand when it starts |
 | `link.enabled` | true | the live link to BlockDesigner |
+| `ui.mode` | simple | `simple` or `advanced`: how much the schematic screen, Materials, AutoBuild, the HUD and Settings show |
 
 <p align="center">
   <img src="docs/images/promo/07-settings.png" alt="Settings for ghosts, colours and keys, and the HUD editor" width="760">

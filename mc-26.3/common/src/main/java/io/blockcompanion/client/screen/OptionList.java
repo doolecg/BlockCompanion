@@ -177,8 +177,9 @@ public final class OptionList extends ContainerObjectSelectionList<OptionList.Ro
             int room = (n == 0 ? x + w : cx - 6) - tx;
             Component l = label.get();
             String text = Ui.fit(font, l.getString(), room);
-            Ui.shadowed(g, font, text.equals(l.getString()) ? l : Component.literal(text), tx, y + 2, Ui.TEXT);
             String desc = description == null ? null : description.get();
+            // No description: the label sits level with the control.
+            Ui.shadowed(g, font, text.equals(l.getString()) ? l : Component.literal(text), tx, desc == null || desc.isEmpty() ? y + 7 : y + 2, Ui.TEXT);
             if (desc != null && !desc.isEmpty()) {
                 String shown = Ui.fit(font, desc, room);
                 Ui.text(g, font, shown, tx, y + 13, Ui.MUTED);

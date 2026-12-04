@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The client side of AutoBuild (the Resources step of the B screen): whether the Start button may be pressed and why
+ * The client side of AutoBuild (the AutoBuild dialog of the B screen): whether the Start button may be pressed and why
  * not, the options of the next (or running) build, starting, changing, pausing, resuming and stopping, and the progress
  * line. The server does the building (and checks everything again); see {@link AutoBuildJob}. Main thread only.
  */
@@ -154,7 +154,7 @@ public final class AutoBuildClient {
         Features f = s.features();
         if (!f.autoBuildAllowed()) return no("This server has AutoBuild turned off.");
         if (!s.autoBuildAllowed()) return no("You may not use AutoBuild on this server.");
-        if (lp == null) return no("Load a schematic first (step 1).");
+        if (lp == null) return no("Load a schematic first.");
         if (mc.level == null || mc.player == null) return no("Not in a world.");
         if (!BlockCompanionClient.here(lp)) return no("Go to the placement's dimension first.");
         if (s.autoBuildStarting(pose(lp))) return no("Sending the schematic to the server...");

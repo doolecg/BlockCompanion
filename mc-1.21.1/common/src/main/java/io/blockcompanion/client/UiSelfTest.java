@@ -23,11 +23,14 @@ public final class UiSelfTest {
     }
 
     private static final List<Shot> SHOTS = java.util.stream.Stream.concat(java.util.stream.Stream.of(
-            new Shot("library-1-source", () -> new LibraryScreen(null, LibraryScreen.Step.SOURCE, false)),
-            new Shot("library-1-server", () -> new LibraryScreen(null, LibraryScreen.Step.SOURCE, true)),
-            new Shot("library-2-placement", () -> new LibraryScreen(null, LibraryScreen.Step.PLACEMENT, false)),
-            new Shot("library-3-resources", () -> new LibraryScreen(null, LibraryScreen.Step.RESOURCES, false)),
-            new Shot("library-4-blockdesigner", () -> new LibraryScreen(null, LibraryScreen.Step.LINK, false)),
+            new Shot("hud", () -> null),
+            new Shot("library", () -> new LibraryScreen(null, false)),
+            new Shot("library-server", () -> new LibraryScreen(null, true)),
+            new Shot("materials", () -> new io.blockcompanion.client.screen.ResourceScreen(null, BlockCompanionClient.active())),
+            new Shot("autobuild", () -> new io.blockcompanion.client.screen.AutoBuildScreen(new LibraryScreen(null, false), BlockCompanionClient.active())),
+            new Shot("settings-basics", () -> new SettingsScreen(null, SettingsScreen.Page.BASICS)),
+            new Shot("settings-keys-page", () -> new SettingsScreen(null, SettingsScreen.Page.KEYS)),
+            new Shot("settings-more", () -> new SettingsScreen(null, SettingsScreen.Page.MORE)),
             new Shot("settings-ghosts", () -> new SettingsScreen(null, SettingsScreen.Tab.GHOSTS)),
             new Shot("settings-building", () -> new SettingsScreen(null, SettingsScreen.Tab.BUILDING)),
             new Shot("settings-colours", () -> new SettingsScreen(null, SettingsScreen.Tab.COLORS)),

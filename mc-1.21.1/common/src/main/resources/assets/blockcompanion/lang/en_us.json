@@ -1,7 +1,7 @@
 {
   "key.categories.blockcompanion": "BlockCompanion",
   "key.blockcompanion.library": "Schematic library",
-  "key.blockcompanion.resources": "Resource list",
+  "key.blockcompanion.resources": "Materials",
   "key.blockcompanion.mirror": "Mirror schematic",
   "key.blockcompanion.layer_up": "Layer up",
   "key.blockcompanion.layer_down": "Layer down",
@@ -28,7 +28,7 @@
   "blockcompanion.library.refresh": "Refresh",
   "blockcompanion.library.unload": "Unload",
   "blockcompanion.library.empty": "No schematics yet: put .bdproj or .schem files (or .litematic, .nbt) in the folder, or Grab from BlockDesigner",
-  "blockcompanion.resources.title": "Resources",
+  "blockcompanion.resources.title": "Materials",
   "blockcompanion.save.title": "Save as schematic (.schem)",
   "blockcompanion.save.name": "Name",
   "blockcompanion.save.save": "Save",

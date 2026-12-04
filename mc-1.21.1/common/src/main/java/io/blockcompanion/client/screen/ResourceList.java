@@ -26,10 +26,10 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * What a build needs, as a list: every item with how many the blocks need, how many are placed, how many you carry,
- * how many your linked chests hold, and how many are still to get (needed - placed - carried - in chests), most still to
- * get first. Each row's bar fills red to green as the item is covered. Used by the resource screen and by the
- * schematic screen's Resources step; {@link #count} fills it and {@link #tick} counts again when the build, the
+ * What a build needs, as a list: every item with what you have (carried and in linked chests) and what is still to get
+ * (needed - placed - carried - in chests), most still to get first. Advanced mode adds a To place column and a bar per
+ * row that fills red to green as the item is covered; the row's tooltip has every count. Finished items (all placed)
+ * are left out unless {@link #showFinished}. {@link #count} fills it and {@link #tick} counts again when the build, the
  * inventory or the linked chests changed. Rows keep their text between frames: drawing formats nothing.
  */
 public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntry> {
@@ -49,7 +49,9 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
 
     private final Minecraft mc;
     private long total, placed, toGet;
-    private int cName, cNeed, cPlaced, cHave, cChests, cToGet;
+    private int cName, cPlace, cHave, cToGet, cBar;
+    private final boolean advanced;
+    private boolean showFinished;
     private String summary = "";
 
     // What the last count was of, and what it depended on: counted again only when one of these changes.
@@ -66,21 +68,20 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
     private List<ItemCount.Need> entityNeeds = List.of();
 
     public ResourceList(Minecraft mc, int x, int y, int w, int h) {
-        super(mc, w, h, y, 22);
+        super(mc, w, h, y, 20);
         this.mc = mc;
+        this.advanced = BlockCompanionClient.config().advanced;
         setX(x);
         columns();
     }
 
     private void columns() {
         int right = getRowLeft() + getRowWidth() - 4;
-        // Narrow lists drop the Placed and Have columns' spacing first.
-        int step = getRowWidth() < 300 ? 40 : 48;
-        cToGet = right;
-        cChests = right - step;
-        cHave = right - 2 * step;
-        cPlaced = right - 3 * step;
-        cNeed = right - 4 * step;
+        int step = getRowWidth() < 300 ? 52 : 60;
+        cBar = advanced ? right - 56 : right;
+        cToGet = advanced ? cBar - 8 : right;
+        cHave = cToGet - step;
+        cPlace = cHave - step;
         cName = getRowLeft() + 22;
     }
 
@@ -115,7 +116,14 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
         return toGet;
     }
 
-    /** "1,234 of 5,000 blocks placed · 3 linked chests", as of the last count. */
+    /** Shows the finished items (every block placed) too; they are left out by default. */
+    public void showFinished(boolean show) {
+        if (show == showFinished) return;
+        showFinished = show;
+        recount();
+    }
+
+    /** "10,845 blocks left" (Advanced: "1,234 of 5,000 blocks placed · 3 linked chests"), as of the last count. */
     public String summary() {
         return summary;
     }
@@ -125,10 +133,8 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
         columns();
         var font = mc.font;
         Ui.text(g, font, "Item", cName, y, Ui.MUTED);
-        Ui.rightText(g, font, "Needed", cNeed, y, Ui.MUTED);
-        Ui.rightText(g, font, "Placed", cPlaced, y, Ui.MUTED);
-        Ui.rightText(g, font, "Have", cHave, y, Ui.MUTED);
-        Ui.rightText(g, font, "Chests", cChests, y, Ui.MUTED);
+        if (advanced) Ui.rightText(g, font, "To place", cPlace, y, Ui.MUTED);
+        Ui.rightText(g, font, "You have", cHave, y, Ui.MUTED);
         Ui.rightText(g, font, "To get", cToGet, y, Ui.MUTED);
     }
 
@@ -200,7 +206,7 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
         });
         for (Row r : rows) toGet += r.toGet();
         clearEntries();
-        for (Row r : rows) addEntry(new RowEntry(r));
+        for (Row r : rows) if (showFinished || r.placed() < r.needed()) addEntry(new RowEntry(r));
         summary = summaryLine();
     }
 
@@ -216,6 +222,10 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
     }
 
     private String summaryLine() {
+        if (!advanced) {
+            long left = total - placed;
+            return total == 0 ? "" : left == 0 ? "Everything is placed" : String.format(Locale.ROOT, "%,d %s left", left, left == 1 ? "block" : "blocks");
+        }
         int chests = ChestTracker.get().chests().size(), unknown = ChestTracker.get().chests().unknown();
         String sub = String.format(Locale.ROOT, "%,d of %,d blocks placed%s", placed, total, visibleOnly ? " (visible layers)" : "");
         if (chests > 0) sub += " · " + chests + (chests == 1 ? " linked chest" : " linked chests") + (unknown > 0 ? " (" + unknown + " not seen yet)" : "");
@@ -253,8 +263,8 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
     public final class RowEntry extends ObjectSelectionList.Entry<RowEntry> {
         final Row r;
         final ItemStack stack;
-        final String name, fitted, needed, placedText, have, chests, toGetText;
-        final int placedColor, haveColor, chestsColor, toGetColor;
+        final String name, fitted, toPlace, have, toGetText;
+        final int haveColor, toGetColor;
         final boolean done;
         final double covered;
         final Component tip;
@@ -270,38 +280,38 @@ public final class ResourceList extends ObjectSelectionList<ResourceList.RowEntr
                 stack = ItemStack.EMPTY;
                 name = Items.pretty(r.item());
             }
-            fitted = Ui.fit(mc.font, name, cNeed - cName - 34);
+            fitted = Ui.fit(mc.font, name, (advanced ? cPlace - 50 : cHave - 56) - cName);
             done = r.placed() >= r.needed();
-            needed = fmt(r.needed());
-            placedText = fmt(r.placed());
-            have = fmt(r.have());
-            chests = fmt(r.chests());
-            toGetText = r.toGet() == 0 ? "✓" : fmt(r.toGet());
-            placedColor = done ? Ui.GOOD : 0xFFB0D8FF;
-            haveColor = r.have() > 0 ? Ui.TEXT : Ui.DIM;
-            chestsColor = r.chests() > 0 ? 0xFFFFE27A : Ui.DIM;
-            toGetColor = r.toGet() == 0 ? Ui.GOOD : 0xFFFF7070;
+            long owned = r.have() + r.chests();
+            toPlace = fmt(Math.max(0, r.needed() - r.placed()));
+            have = owned == 0 && !advanced ? "" : fmt(owned);
+            toGetText = fmt(r.toGet());
+            haveColor = advanced ? (owned > 0 ? Ui.ACCENT : Ui.DIM) : Ui.TEXT;
+            toGetColor = r.toGet() == 0 ? Ui.GOOD : advanced ? 0xFFFF7070 : Ui.TEXT;
             covered = r.covered();
-            tip = Component.literal(name + (r.toGet() > 0 ? "\nStill to get: " + Items.stacks(r.toGet(), r.item()) : "\nCovered"));
+            tip = Component.literal(name
+                    + "\nNeeded " + fmt(r.needed()) + " · placed " + fmt(r.placed())
+                    + "\nCarried " + fmt(r.have()) + " · in linked chests " + fmt(r.chests())
+                    + "\nTo get " + fmt(r.toGet()) + (r.toGet() > 0 && !Items.stacks(r.toGet(), r.item()).equals(fmt(r.toGet()))
+                    ? " (" + Items.stacks(r.toGet(), r.item()) + ")" : ""));
         }
 
         @Override
         public void render(GuiGraphics g, int index, int rowTop, int rowLeft, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovering, float partialTick) {
             int top = rowTop, left = rowLeft;
             var font = mc.font;
-            if (hovering) Ui.fill(g, left - 2, top - 1, left + rowWidth + 2, top + 19, Ui.HOVER);
-            if (!stack.isEmpty()) g.renderItem(stack, left + 1, top + 1);
-            int ty = top + 2;
-            Ui.text(g, font, fitted, cName, ty, Ui.TEXT);
-            Ui.rightText(g, font, needed, cNeed, ty, Ui.TEXT);
-            Ui.rightText(g, font, placedText, cPlaced, ty, placedColor);
+            if (hovering) Ui.fill(g, left - 2, top - 1, left + rowWidth + 2, top + 17, Ui.HOVER);
+            if (!stack.isEmpty()) g.renderItem(stack, left + 1, top);
+            int ty = top + 4;
+            Ui.text(g, font, fitted, cName, ty, done ? Ui.MUTED : Ui.TEXT);
+            if (advanced) Ui.rightText(g, font, toPlace, cPlace, ty, Ui.TEXT);
             Ui.rightText(g, font, have, cHave, ty, haveColor);
-            Ui.rightText(g, font, chests, cChests, ty, chestsColor);
             Ui.rightText(g, font, toGetText, cToGet, ty, toGetColor);
-            // The bar under the name: how much of the item is placed, carried or in chests.
-            int bx = cName, bw = cToGet - cName;
-            if (done) Bars.solid(g, bx, top + 13, bw, 1, 0xFFFFD75A);
-            else Bars.gradient(g, bx, top + 13, bw, covered);
+            if (advanced) {
+                // How much of the item is placed, carried or in chests.
+                if (done) Bars.solid(g, cBar, ty + 2, 56, 1, 0xFFFFD75A);
+                else Bars.gradient(g, cBar, ty + 2, 56, covered);
+            }
             if (hovering) Ui.tooltip(g, font, tip, mouseX, mouseY);
         }
 

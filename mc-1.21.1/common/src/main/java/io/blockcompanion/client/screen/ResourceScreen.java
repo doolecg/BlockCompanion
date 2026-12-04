@@ -12,10 +12,9 @@ import net.minecraft.network.chat.Component;
 import java.util.List;
 
 /**
- * What a build needs, full screen (key N): the {@link ResourceList} of every item with needed, placed, carried, in
- * linked chests and still to get. Counts follow the build progress, the inventory and the linked chests by themselves
- * (checked every tick, counted again only after a change); Refresh counts again now.
- * The same list is the schematic screen's Resources step.
+ * Materials (key N, or Materials on the schematic screen): the {@link ResourceList} of what the build still needs, what
+ * you have and what is still to get. Simple mode is a narrow list of those two numbers; Advanced is wide, with To place
+ * and a bar per row. Counts follow the build progress, the inventory and the linked chests by themselves.
  */
 public final class ResourceScreen extends Screen {
     private final Screen parent;
@@ -23,6 +22,8 @@ public final class ResourceScreen extends Screen {
     private ResourceList list;
     /** Only the visible layers instead of the whole schematic. */
     private boolean visibleOnly;
+    /** Finished items (every block placed) show too; remembered while the game runs. */
+    private static boolean showFinished;
     private int panelX, panelY, panelW, panelH;
 
     public ResourceScreen(Screen parent, LoadedPlacement placement) {
@@ -33,18 +34,21 @@ public final class ResourceScreen extends Screen {
 
     @Override
     protected void init() {
-        panelW = Math.min(width - 2 * Ui.PAD, 480);
+        int m = Math.max(8, Math.min(24, width * 3 / 100));
+        panelW = BlockCompanionClient.config().advanced ? Math.min(width - 2 * m, 560) : Math.min(width - 2 * m, 380);
         panelX = (width - panelW) / 2;
         panelY = Ui.TITLE_H + 22;
         panelH = height - 30 - panelY;
         list = new ResourceList(minecraft, panelX + 3, panelY + 14, panelW - 6, panelH - 17);
+        list.showFinished(showFinished);
         addRenderableWidget(list);
 
         List<LoadedPlacement> all = BlockCompanionClient.placements();
         if (placement == null || !all.contains(placement)) placement = all.isEmpty() ? null : all.get(0);
-        int n = 4, w = Math.min(110, (width - 2 * Ui.PAD - (n - 1) * Ui.GAP) / n), y = height - 25;
+        boolean pick = all.size() > 1;
+        int n = pick ? 4 : 3, w = Math.min(110, (width - 2 * Ui.PAD - (n - 1) * Ui.GAP) / n), y = height - 25;
         int x = width / 2 - (n * w + (n - 1) * Ui.GAP) / 2;
-        if (placement != null) {
+        if (pick) {
             CycleButton<LoadedPlacement> which = addRenderableWidget(CycleButton.<LoadedPlacement>builder(lp -> Component.literal(lp.shortName()))
                     .withValues(all).withInitialValue(placement).displayOnlyValue()
                     .withTooltip(lp -> Tooltip.create(Component.literal("Which loaded schematic to count. Click for the next one.")))
@@ -52,16 +56,23 @@ public final class ResourceScreen extends Screen {
                         placement = lp;
                         recount();
                     }));
-            which.active = all.size() > 1;
+            x += w + Ui.GAP;
         }
         addRenderableWidget(CycleButton.booleanBuilder(Component.literal("Visible layers"), Component.literal("Whole build"))
                 .withInitialValue(visibleOnly).displayOnlyValue()
-                .create(x + (w + Ui.GAP), y, w, 20, Component.empty(), (b, v) -> {
+                .withTooltip(v -> Tooltip.create(Component.literal("Count the whole build, or only the layers you are showing.")))
+                .create(x, y, w, 20, Component.empty(), (b, v) -> {
                     visibleOnly = v;
                     recount();
                 }));
-        addRenderableWidget(Ui.button("Refresh", "Count your inventory and linked chests again.", x + 2 * (w + Ui.GAP), y, w, b -> recount()));
-        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(x + 3 * (w + Ui.GAP), y, w, 20).build());
+        addRenderableWidget(CycleButton.booleanBuilder(Component.literal("Finished: Shown"), Component.literal("Finished: Hidden"))
+                .withInitialValue(showFinished).displayOnlyValue()
+                .withTooltip(v -> Tooltip.create(Component.literal("Items with every block placed: hidden, or shown at the end.")))
+                .create(x + (w + Ui.GAP), y, w, 20, Component.empty(), (b, v) -> {
+                    showFinished = v;
+                    list.showFinished(v);
+                }));
+        addRenderableWidget(Button.builder(Component.translatable("gui.done"), b -> onClose()).bounds(x + 2 * (w + Ui.GAP), y, w, 20).build());
         recount();
     }
 
@@ -79,11 +90,12 @@ public final class ResourceScreen extends Screen {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         String name = placement == null ? "nothing loaded" : placement.shortName();
-        Ui.titleBar(g, font, Component.literal(title.getString() + ": " + name), "", width);
+        Ui.titleBar(g, font, Component.literal("Materials: " + name), "", width);
         Ui.centered(g, font, list.summary(), width / 2, Ui.TITLE_H + 7, Ui.MUTED);
         list.headings(g, panelY + 4);
         if (list.children().isEmpty()) {
-            Ui.centered(g, font, list.total() > 0 ? "Everything is placed" : "Nothing to count", width / 2, list.getY() + 10, Ui.GOOD);
+            Ui.centered(g, font, list.total() == 0 ? "Nothing to count" : list.placed() >= list.total() ? "Everything is placed"
+                    : "Only finished items left: Finished: Shown lists them", width / 2, list.getY() + 10, Ui.GOOD);
         }
     }
 

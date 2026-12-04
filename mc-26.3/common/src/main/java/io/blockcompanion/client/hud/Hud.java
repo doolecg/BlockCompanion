@@ -32,13 +32,13 @@ import java.util.Locale;
 /**
  * The HUD, in three movable pieces (see {@link HudLayout} and the HUD editor):
  * <ul>
- *   <li>the <b>info panel</b>, bottom left by default, in the game's tooltip frame like Jade's: the schematic, its
- *   progress bar, the current layer, the held block with how many are left and how many the linked chests hold, and
- *   what is locked;</li>
+ *   <li>the <b>info panel</b>, in the game's tooltip frame like Jade's: the schematic, its progress bar, how many are
+ *   wrong and the current layer; Advanced mode adds blocks left, the held block with how many are left and how many the
+ *   linked chests hold, and a status line (locks, easy place, chests);</li>
  *   <li>the <b>crosshair hint</b>: small text without a background just left of the crosshair, saying what a wrong
  *   block should be or which block a ghost is;</li>
- *   <li>the <b>tool panel</b>, bottom right by default, in the same frame while the selection tool is in hand: its mode,
- *   what that does, and the tool's controls.</li>
+ *   <li>the <b>tool panel</b>, in the same frame while the selection tool is in hand: the controls that work on what
+ *   you look at (a box, a chest, the selection, or nothing); Advanced lists a few more.</li>
  * </ul>
  */
 public final class Hud {
@@ -49,20 +49,32 @@ public final class Hud {
     private Hud() {
     }
 
-    /** One line of the panel: an optional item icon, a text, an optional bar under it, and an optional grey note. */
-    record Row(ItemStack icon, String text, int color, double bar, String note) {
+    /**
+     * One line of the panel: an optional item icon, a text, an optional bar under it (or alone, when the text is
+     * empty), and an optional grey note. A key row has the key in grey as its text and what it does, in white, as its
+     * note, lined up under the other key rows' notes.
+     */
+    record Row(ItemStack icon, String text, int color, double bar, String note, boolean key) {
+        Row(ItemStack icon, String text, int color, double bar, String note) {
+            this(icon, text, color, bar, note, false);
+        }
+
         static Row text(String text, int color) {
             return new Row(ItemStack.EMPTY, text, color, -1, null);
         }
 
+        static Row key(String key, String action) {
+            return new Row(ItemStack.EMPTY, key, GREY, -1, action, true);
+        }
+
         int height() {
             int h = icon.isEmpty() ? 10 : 16;
-            if (bar >= 0) h = Math.max(h, 10 + Bars.HEIGHT + 2);
+            if (bar >= 0) h = Math.max(h, (text.isEmpty() ? 2 : 10) + Bars.HEIGHT + 2);
             return h;
         }
 
-        int width(Font font) {
-            int w = (icon.isEmpty() ? 0 : 18) + font.width(text);
+        int width(Font font, int keyW) {
+            int w = (icon.isEmpty() ? 0 : 18) + (key ? keyW : font.width(text));
             if (bar >= 0) w = Math.max(w, (icon.isEmpty() ? 0 : 18) + BAR_W + 4 + font.width(pct(bar)));
             if (note != null) w += 6 + font.width(note);
             return w;
@@ -96,30 +108,36 @@ public final class Hud {
     // ---- the panel ------------------------------------------------------------------------------------------------
 
     static List<Row> rows(Minecraft mc, LoadedPlacement lp) {
+        boolean advanced = BlockCompanionClient.config().advanced;
         List<Row> rows = new ArrayList<>();
         List<LoadedPlacement> all = BlockCompanionClient.placements();
         String title = lp.shortName();
-        String count = all.size() > 1 ? (all.indexOf(lp) + 1) + "/" + all.size() : null;
+        String count = advanced && all.size() > 1 ? (all.indexOf(lp) + 1) + "/" + all.size() : null;
         ProgressTracker t = lp.progress().tracker();
-        ItemStack icon = iconFor(lp);
         if (t == null) {
-            rows.add(new Row(icon, title, WHITE, -1, count));
+            rows.add(new Row(ItemStack.EMPTY, title, WHITE, -1, count));
             return rows;
         }
         ProgressTracker.Totals all_ = t.totals();
-        rows.add(new Row(icon, title, all_.complete() ? YELLOW : WHITE, -1, count));
-        String left = all_.left() == 0 ? "done" : String.format(Locale.ROOT, "%,d left", all_.left());
-        if (all_.wrong() > 0) left += String.format(Locale.ROOT, " · %,d wrong", all_.wrong());
-        rows.add(new Row(ItemStack.EMPTY, left, all_.wrong() > 0 ? RED : GREY, all_.fraction(), null));
+        rows.add(new Row(ItemStack.EMPTY, title, all_.complete() ? YELLOW : WHITE, -1, count));
+        if (advanced) {
+            String left = all_.left() == 0 ? "done" : String.format(Locale.ROOT, "%,d left", all_.left());
+            if (all_.wrong() > 0) left += String.format(Locale.ROOT, " · %,d wrong", all_.wrong());
+            rows.add(new Row(ItemStack.EMPTY, left, all_.wrong() > 0 ? RED : GREY, all_.fraction(), null));
+        } else {
+            rows.add(new Row(ItemStack.EMPTY, "", WHITE, all_.fraction(), null));
+            if (all_.wrong() > 0) rows.add(Row.text(String.format(Locale.ROOT, "%,d wrong", all_.wrong()), RED));
+        }
 
         Layers layers = lp.layers;
         if (!layers.showsAll()) {
             int level = layers.level();
             ProgressTracker.Totals lt = t.totals(level, level);
             String text = "Layer " + (level + 1) + " of " + lp.placement.localSizeY()
-                    + (layers.mode() == Layers.Mode.SINGLE ? " (single)" : "") + " · Y " + (lp.placement.worldBox().minY() + level);
+                    + (advanced ? (layers.mode() == Layers.Mode.SINGLE ? " (single)" : "") + " · Y " + (lp.placement.worldBox().minY() + level) : "");
             rows.add(new Row(ItemStack.EMPTY, text, GREY, lt.fraction(), null));
         }
+        if (!advanced) return rows;
 
         String held = BlockCompanionClient.helperItem();
         if (held != null) {
@@ -142,29 +160,43 @@ public final class Hud {
         if (!lp.locks.isEmpty()) status.add(PlacementLock.describe(lp.locks));
         if (!lp.visible) status.add("hidden");
         if (lp.live) status.add("live from BlockDesigner");
-        if (!BlockCompanionClient.config().easyPlace) status.add("easy place off");
+        if (!BlockCompanionClient.config().easyPlace) status.add("Easy place off");
         int chests = ChestTracker.get().chests().size();
         if (chests > 0 && BlockCompanionClient.config().countChests) status.add(chests + (chests == 1 ? " chest" : " chests"));
         if (lp.progress().pendingScans() > 0 && t.unseenSections() > 0) status.add("checking the world...");
         else if (t.lastSeenSections() > 0) status.add("some parts as last seen");
-        if (!status.isEmpty()) rows.add(Row.text(String.join(" · ", status), 0xFF8A8A8A));
+        if (!status.isEmpty()) {
+            String line = String.join(" · ", status);
+            rows.add(Row.text(Character.toUpperCase(line.charAt(0)) + line.substring(1), 0xFF8A8A8A));
+        }
         return rows;
     }
 
     /** Sample rows for the HUD editor when nothing is loaded. */
     static List<Row> sampleRows() {
-        return List.of(new Row(new ItemStack(net.minecraft.world.item.Items.OAK_PLANKS), "Watchtower", WHITE, -1, "1/2"),
+        if (!BlockCompanionClient.config().advanced) {
+            return List.of(new Row(ItemStack.EMPTY, "Watchtower", WHITE, -1, null), new Row(ItemStack.EMPTY, "", WHITE, 0.64, null),
+                    Row.text("12 wrong", RED));
+        }
+        return List.of(new Row(ItemStack.EMPTY, "Watchtower", WHITE, -1, "1/2"),
                 new Row(ItemStack.EMPTY, "9,313 left · 12 wrong", RED, 0.64, null),
                 new Row(ItemStack.EMPTY, "Layer 5 of 32 · Y 68", GREY, 0.3, null),
                 new Row(new ItemStack(net.minecraft.world.item.Items.STONE_BRICKS), "Stone Bricks: 214 left", YELLOW, -1, "320 in chests"),
                 Row.text("Locked in place · 3 chests", 0xFF8A8A8A));
     }
 
+    /** The widest key of the key rows, so their actions line up. */
+    private static int keyWidth(Font font, List<Row> rows) {
+        int w = 0;
+        for (Row r : rows) if (r.key()) w = Math.max(w, font.width(r.text()));
+        return w;
+    }
+
     /** The panel's size at scale 1. */
     static int[] measure(Font font, List<Row> rows) {
-        int w = 0, h = 0;
+        int w = 0, h = 0, keyW = keyWidth(font, rows);
         for (Row r : rows) {
-            w = Math.max(w, r.width(font));
+            w = Math.max(w, r.width(font, keyW));
             h += r.height() + 1;
         }
         return new int[]{w + 2 * PAD, h - 1 + 2 * PAD};
@@ -181,7 +213,7 @@ public final class Hud {
         g.pose().scale(s, s);
         // The frame sits 3 px inside the box: the game draws a tooltip's frame around the content.
         TooltipRenderUtil.extractTooltipBackground(g, 3, 3, size[0] - 6, size[1] - 6, null);
-        int y = PAD;
+        int y = PAD, keyW = keyWidth(font, rows);
         for (Row r : rows) {
             int x = PAD;
             int rh = r.height();
@@ -191,9 +223,11 @@ public final class Hud {
             }
             int ty = r.bar() >= 0 ? y : y + (rh - 8) / 2;
             g.text(font, r.text(), x, ty, r.color(), true);
-            if (r.note() != null) g.text(font, r.note(), x + font.width(r.text()) + 6, ty, GREY, true);
+            if (r.note() != null) {
+                g.text(font, r.note(), x + (r.key() ? keyW : font.width(r.text())) + 6, ty, r.key() ? WHITE : GREY, true);
+            }
             if (r.bar() >= 0) {
-                int by = y + 10;
+                int by = r.text().isEmpty() ? y + 2 : y + 10;
                 if (r.bar() >= 1) Bars.solid(g, x, by, BAR_W, 1, 0xFFFFD75A);
                 else Bars.gradient(g, x, by, BAR_W, r.bar());
                 g.text(font, pct(r.bar()), x + BAR_W + 4, by - 2, WHITE, true);
@@ -206,34 +240,66 @@ public final class Hud {
 
     // ---- the tool panel -------------------------------------------------------------------------------------------
 
-    /** The tool panel: the tool and its mode, what the mode does, then the controls that are switched on. */
-    static List<Row> toolRows(ClientConfig config) {
-        ToolMode m = config.toolMode;
-        List<Row> rows = new ArrayList<>();
-        ItemStack tool = stack(config.toolItem);
-        rows.add(new Row(tool.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.STICK) : tool, "Tool: " + m.label, WHITE, -1,
-                (m.ordinal() + 1) + "/" + ToolMode.values().length));
-        rows.add(Row.text(m.hint, 0xFFE0E8FF));
-        if (m != ToolMode.MOVE && BlockCompanionClient.selectionLookedAt()) rows.add(Row.text("The selection can only be moved", YELLOW));
-        for (String c : controls(config)) rows.add(Row.text(c, GREY));
-        return rows;
+    /** What the tool is pointed at, for the tool panel. */
+    private enum Aim {
+        SELECTION, BOX, CHEST, NOTHING
     }
 
-    /** "Shift+scroll: move", "Ctrl+scroll: turn 90°"...: the tool's controls, those switched off left out. */
-    private static List<String> controls(ClientConfig config) {
+    private static Aim aim(Minecraft mc) {
+        if (BlockCompanionClient.selectionLookedAt()) return Aim.SELECTION;
+        if (BlockCompanionClient.hovered() != null) return Aim.BOX;
+        if (mc.level != null && mc.hitResult instanceof BlockHitResult hit && hit.getType() == HitResult.Type.BLOCK
+                && ChestTracker.isContainer(mc.level, hit.getBlockPos())) return Aim.CHEST;
+        return Aim.NOTHING;
+    }
+
+    /**
+     * The tool panel: the tool's name, then the controls that work on what it is pointed at (a placement's box, a chest,
+     * the save selection, or nothing). Advanced adds the mode to the title and a few more controls.
+     */
+    static List<Row> toolRows(ClientConfig config) {
+        Minecraft mc = Minecraft.getInstance();
+        boolean advanced = config.advanced;
+        Aim aim = aim(mc);
+        ToolMode m = config.toolMode;
         ClientConfig.Modifier move = config.moveModifier, turn = config.rotateModifier;
-        List<String> out = new ArrayList<>();
-        if (move != ClientConfig.Modifier.NONE) out.add(move.label() + "+scroll: " + config.toolMode.verb);
-        if (turn != ClientConfig.Modifier.NONE && turn != move) out.add(turn.label() + "+scroll: turn 90°");
-        if (move != ClientConfig.Modifier.NONE && turn != ClientConfig.Modifier.NONE && turn != move) {
-            out.add(turn.label() + "+" + move.label() + "+scroll: switch mode");
+        List<Row> rows = new ArrayList<>();
+        ItemStack tool = stack(config.toolItem);
+        String name = tool.isEmpty() ? "Stick" : tool.getHoverName().getString();
+        String title = !advanced ? name : aim == Aim.SELECTION ? name + ": Selection" : aim == Aim.BOX ? name + ": " + m.label : name;
+        rows.add(new Row(tool.isEmpty() ? new ItemStack(net.minecraft.world.item.Items.STICK) : tool, title, WHITE, -1, null));
+        boolean on = move != ClientConfig.Modifier.NONE;
+        switch (aim) {
+            case BOX -> {
+                if (on) rows.add(Row.key(move.label() + "+scroll", m.verb));
+                if (turn != ClientConfig.Modifier.NONE && turn != move) rows.add(Row.key(turn.label() + "+scroll", "turn"));
+                if (advanced) {
+                    if (!io.blockcompanion.client.Keys.MIRROR.isUnbound()) rows.add(Row.key(io.blockcompanion.client.Keys.MIRROR.getTranslatedKeyMessage().getString(), "mirror"));
+                    if (!io.blockcompanion.client.Keys.UNDO.isUnbound()) rows.add(Row.key("Ctrl+" + BlockCompanionClient.keyName("undo"), "undo"));
+                }
+            }
+            case CHEST -> {
+                if (config.linkModifier != ClientConfig.Modifier.NONE) {
+                    rows.add(Row.key(config.linkModifier.label() + "+right-click", advanced ? "link this chest" : "link chest"));
+                }
+            }
+            case SELECTION -> {
+                if (!io.blockcompanion.client.Keys.SAVE.isUnbound()) rows.add(Row.key(BlockCompanionClient.keyName("save"), advanced ? "save as .schem" : "save"));
+                if (advanced && on) rows.add(Row.key(move.label() + "+scroll", "move it"));
+                if (config.clearModifier != ClientConfig.Modifier.NONE) rows.add(Row.key(config.clearModifier.label() + "+right-click", advanced ? "clear it" : "clear"));
+            }
+            case NOTHING -> {
+                if (config.cornerModifier != ClientConfig.Modifier.NONE) {
+                    if (advanced) {
+                        rows.add(Row.key(config.cornerModifier.label() + "+left-click", "corner 1"));
+                        rows.add(Row.key(config.cornerModifier.label() + "+right-click", "corner 2"));
+                    } else {
+                        rows.add(Row.key(config.cornerModifier.label() + "+click", "mark corners"));
+                    }
+                }
+            }
         }
-        if (!io.blockcompanion.client.Keys.VIEW.isUnbound()) out.add(BlockCompanionClient.keyName("view") + ": cycle views");
-        if (config.cornerModifier != ClientConfig.Modifier.NONE) out.add(config.cornerModifier.label() + "+left / right-click: corners");
-        if (config.clearModifier != ClientConfig.Modifier.NONE) out.add(config.clearModifier.label() + "+right-click: clear selection");
-        if (config.linkModifier != ClientConfig.Modifier.NONE) out.add(config.linkModifier.label() + "+right-click a chest: link it");
-        if (!io.blockcompanion.client.Keys.UNDO.isUnbound()) out.add("Ctrl+" + BlockCompanionClient.keyName("undo") + ": undo");
-        return out;
+        return rows;
     }
 
     // ---- the crosshair hint ---------------------------------------------------------------------------------------

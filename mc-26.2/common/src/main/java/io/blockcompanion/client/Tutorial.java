@@ -141,15 +141,15 @@ public final class Tutorial {
             // ---- chapter 2: your own schematics ----
             new Step(2, WELL_AREA, GameType.ADVENTURE, "Load a schematic",
                     "A schematic is a saved build. We put a small well in your schematic folder. Press {library}, pick "
-                            + "BlockCompanion tutorial well under Source and press Load."),
+                            + "BlockCompanion tutorial well under Files and press Load."),
             new Step(2, WELL_AREA, GameType.ADVENTURE, "Turn it",
                     "The well is in front of you. Hold the {tool} and look at its box. Then hold {rotate} and scroll to turn it."),
             new Step(2, WELL_AREA, GameType.ADVENTURE, "Mirror it",
                     "Hold the {tool}, look at the well and press {mirror}. Mirroring flips it left to right. Watch the red "
                             + "bricks in the wall."),
             new Step(2, WELL_AREA, GameType.ADVENTURE, "Lock it in place",
-                    "Happy with it? Press {library}, open the Placement step and press In place. Now it can't be moved, turned "
-                            + "or mirrored by accident. Looking at it and pressing {lock} does the same."),
+                    "Happy with it? Press {library}, pick the well and press Lock until it says In place. Now it can't be moved, "
+                            + "turned or mirrored by accident. Looking at it and pressing {lock} does the same."),
             new Step(2, PICK_AREA, GameType.SURVIVAL, "Pick a block",
                     "Some blocks are in your inventory, not in your hotbar. Look at a ghost and {pick} it to take its "
                             + "block into your hand."),
@@ -159,15 +159,15 @@ public final class Tutorial {
                     "The chest next to the platform holds the blocks it needs. Hold the {tool}, hold {link} and {use} the "
                             + "chest to link it. Linked chests count as your materials."),
             new Step(2, CHEST_AREA, GameType.SURVIVAL, "AutoBuild",
-                    "Let BlockCompanion build for you. Press {library}, open the Resources step and press Start AutoBuild. It "
+                    "Let BlockCompanion build for you. Press {library}, pick the platform, press AutoBuild... and then Start. It "
                             + "takes the blocks from your chest and places them, one after another."),
             new Step(2, WELL_AREA, GameType.ADVENTURE, "Share it",
                     "On a server with BlockCompanion you can share a schematic, so your friends see it and can build it too. "
-                            + "This world works like such a server. Press {library}, press Server under Source and press "
+                            + "This world works like such a server. Press {library}, press Server at the top and press "
                             + "Share mine."),
             new Step(2, WELL_AREA, GameType.ADVENTURE, "Live link with BlockDesigner",
                     "BlockDesigner is a free Windows app for designing builds, and its BlockCompanion Plugin links it to this "
-                            + "game. Press {library}, open the BlockDesigner step and press Start link. One friend can then design "
+                            + "game. Press {library}, set Mode to Advanced and press Start link under BlockDesigner. One friend can then design "
                             + "in BlockDesigner while another builds here, and the ghosts follow every change live. No BlockDesigner "
                             + "at hand? Just press Enter.",
                     "Enter: continue"),
@@ -418,7 +418,7 @@ public final class Tutorial {
             BlockCompanionClient.config().easyPlace = true;
             BlockCompanionClient.configChanged();
         }
-        // In the well's area, the well is the selected schematic (what the menu's Placement step and Share mine act on).
+        // In the well's area, the well is the selected schematic (what the schematic screen and Share mine act on).
         LoadedPlacement well = loadedFile(WELL_FILE);
         if (well != null && now.chapter() == 2 && now.area() == WELL_AREA) BlockCompanionClient.setActive(well);
         rotationAtStart = well == null ? 0 : well.placement.rotation();

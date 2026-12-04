@@ -156,11 +156,17 @@ public final class ClientConfig {
     public boolean progressFile = true;
     /** The live link: BlockDesigner (BlockCompanion Plugin) can find this game, send projects and see progress. */
     public boolean link = true;
-    /** Linked chests count in the resource list, the info panel and the BlockCompanion Plugin. */
+    /** Linked chests count in Materials, the info panel and the BlockCompanion Plugin. */
     public boolean countChests = true;
 
     /** Ghost, mark, box and outline colours, set on the settings screen's Colours tab. */
     public final Palette colors = new Palette();
+
+    /**
+     * Advanced mode: the schematic screen, Materials, AutoBuild, the HUD and Settings show every detail and option.
+     * Off (Simple, the default) they show what you act on; nothing is switched off, just not shown.
+     */
+    public boolean advanced = false;
 
     /** The settings screen tab last open. */
     public String settingsTab = "";
@@ -245,6 +251,7 @@ public final class ClientConfig {
         c.colors.read(p);
         c.settingsTab = p.getProperty("settings.tab", "").trim();
         c.guideSeen = bool(p, "guide.seen", false);
+        c.advanced = "advanced".equalsIgnoreCase(p.getProperty("ui.mode", "simple").trim());
         c.save(file);
         return c;
     }
@@ -314,11 +321,12 @@ public final class ClientConfig {
         colors.write(p);
         p.setProperty("settings.tab", settingsTab);
         p.setProperty("guide.seen", Boolean.toString(guideSeen));
+        p.setProperty("ui.mode", advanced ? "advanced" : "simple");
         try {
             Files.createDirectories(file.getParent());
             try (Writer w = Files.newBufferedWriter(file, StandardCharsets.UTF_8)) {
                 p.store(w, "BlockCompanion. Also on the settings screen in the game. Modifiers: ALT, CTRL, SHIFT or NONE (that"
-                        + " action off); scroll.move.modifier + scroll.rotate.modifier together switch tool.mode. ghost.alpha 0.3 to 1. tool.item empty switches the selection tool off. boxes.show tool or always. tool.mode: MOVE or MIRROR. autoBuild.replace: keep, solid, all or clear. autoBuild.order: BOTTOM_UP, TOP_DOWN, NEAREST or BY_BLOCK. autoBuild.radius 0 builds the whole schematic. autoBuild.only: all or held. color.* are #RRGGBB. Keys are in Options > Controls.");
+                        + " action off); scroll.move.modifier + scroll.rotate.modifier together switch tool.mode. ghost.alpha 0.3 to 1. tool.item empty switches the selection tool off. boxes.show tool or always. tool.mode: MOVE or MIRROR. autoBuild.replace: keep, solid, all or clear. autoBuild.order: BOTTOM_UP, TOP_DOWN, NEAREST or BY_BLOCK. autoBuild.radius 0 builds the whole schematic. autoBuild.only: all or held. color.* are #RRGGBB. ui.mode: simple or advanced. Keys are in Options > Controls.");
             }
         } catch (IOException e) {
             BlockCompanionClient.LOG.warn("Could not write {}: {}", file, e.toString());

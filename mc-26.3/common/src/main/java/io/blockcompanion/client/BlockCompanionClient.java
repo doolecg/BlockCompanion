@@ -272,6 +272,8 @@ public final class BlockCompanionClient {
             case "lock" -> Keys.LOCK;
             case "undo" -> Keys.UNDO;
             case "redo" -> Keys.REDO;
+            case "resources" -> Keys.RESOURCES;
+            case "view" -> Keys.VIEW;
             default -> Keys.LIBRARY;
         };
         return k.getTranslatedKeyMessage().getString();
@@ -425,7 +427,7 @@ public final class BlockCompanionClient {
     /** Asks BlockDesigner for its open project (BlockCompanion Plugin answers with it). */
     public static void grab() {
         if (!ClientLink.running()) {
-            actionBar("The BlockDesigner link is off: start it on the schematic screen's BlockDesigner step");
+            actionBar("The BlockDesigner link is off: start it on the schematic screen (Advanced mode)");
             return;
         }
         if (ClientLink.grab()) actionBar("Asked BlockDesigner for its project...");
@@ -1181,6 +1183,23 @@ public final class BlockCompanionClient {
         View(String label) {
             this.label = label;
         }
+    }
+
+    /** The placement's view in a word or two, for the schematic screen's View button: All, Layers, One layer, Solo or Hidden. */
+    public static String viewName(LoadedPlacement lp) {
+        return switch (viewOf(lp)) {
+            case ALL -> "All";
+            case BUILD_UP -> "Layers";
+            case SINGLE -> "One layer";
+            case SOLO -> "Solo";
+            case HIDDEN -> "Hidden";
+        };
+    }
+
+    /** Steps the placement's view on, as the view key does on a looked-at box. */
+    public static void nextView(LoadedPlacement lp) {
+        cycleView(lp, 1);
+        changed(lp);
     }
 
     private static View viewOf(LoadedPlacement lp) {

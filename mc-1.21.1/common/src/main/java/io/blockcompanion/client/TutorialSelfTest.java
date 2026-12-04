@@ -148,8 +148,8 @@ final class TutorialSelfTest {
                 Tutorial.onKey(InputConstants.KEY_RETURN);
             }
             case 10 -> {
-                // Press the menu key, pick the well under Source and press Load.
-                if (since == 0) mc.setScreen(new LibraryScreen(null, LibraryScreen.Step.SOURCE, false));
+                // Press the menu key, pick the well under Files and press Load.
+                if (since == 0) mc.setScreen(new LibraryScreen(null, false));
                 if (since < MENU_WAIT) return false;
                 screenshot(mc, "bc-tutorial-11-menu.png");
                 BlockCompanionClient.load(Tutorial.WELL_FILE);
@@ -169,8 +169,8 @@ final class TutorialSelfTest {
                 BlockCompanionClient.changed(Tutorial.well());
             }
             case 13 -> {
-                // The menu's Placement step, and its "In place" button.
-                if (since == 0) mc.setScreen(new LibraryScreen(null, LibraryScreen.Step.PLACEMENT, false));
+                // The schematic screen, and its Lock button set to "In place".
+                if (since == 0) mc.setScreen(new LibraryScreen(null, false));
                 if (since < MENU_WAIT) return false;
                 screenshot(mc, "bc-tutorial-14-menu.png");
                 var well = Tutorial.well();
@@ -202,8 +202,8 @@ final class TutorialSelfTest {
                 ChestTracker.get().toggle(mc.level, chest);
             }
             case 17 -> {
-                // The menu's Resources step and its Start AutoBuild button, once the button is ready.
-                if (since == 0) mc.setScreen(new LibraryScreen(null, LibraryScreen.Step.RESOURCES, false));
+                // The AutoBuild dialog and its Start button, once it is ready.
+                if (since == 0) mc.setScreen(new io.blockcompanion.client.screen.AutoBuildScreen(new LibraryScreen(null, false), Tutorial.placementIn(7)));
                 var platform = Tutorial.placementIn(7);
                 if (since < MENU_WAIT || platform == null) return false;
                 if (!AutoBuildClient.check(platform).canStart()) {
@@ -215,8 +215,8 @@ final class TutorialSelfTest {
                 mc.setScreen(null);
             }
             case 18 -> {
-                // The menu's Source step on the server, and its Share mine button, once the server has answered.
-                if (since == 0) mc.setScreen(new LibraryScreen(null, LibraryScreen.Step.SOURCE, true));
+                // The schematic screen's Server list, and its Share mine button, once the server has answered.
+                if (since == 0) mc.setScreen(new LibraryScreen(null, true));
                 var sync = ClientSync.client();
                 if (since < MENU_WAIT || sync == null || !sync.serverPresent()) return false;
                 screenshot(mc, "bc-tutorial-19-menu.png");
@@ -224,8 +224,8 @@ final class TutorialSelfTest {
                 mc.setScreen(null);
             }
             case 19 -> {
-                // The menu's BlockDesigner step and its Start button, then Enter, as no BlockDesigner is here to connect.
-                if (since == 0) mc.setScreen(new LibraryScreen(null, LibraryScreen.Step.LINK, false));
+                // The schematic screen and Start link, then Enter, as no BlockDesigner is here to connect.
+                if (since == 0) mc.setScreen(new LibraryScreen(null, false));
                 if (since < MENU_WAIT) return false;
                 BlockCompanionClient.startLink();
                 screenshot(mc, "bc-tutorial-20-menu.png");
