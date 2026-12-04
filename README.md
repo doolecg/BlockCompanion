@@ -32,6 +32,10 @@ what comes next.
 
 **Contents:** [Download](#download-and-install) · [Features](#features) · [Building from source](#building-from-source) · [Project layout](#project-layout)
 
+<p align="center">
+  <img src="docs/images/promo/01-hero.png" alt="A schematic shown as ghost blocks in the world" width="860">
+</p>
+
 ## Download and install
 
 Get the latest version from the [releases page](https://github.com/doolecg/BlockCompanion/releases/latest). Every
@@ -87,6 +91,10 @@ release has one jar per loader and Minecraft version:
   schematic's box; **Shift+right-click** with the stick clears it.
 - **Saved per world:** every loaded schematic, where it is, how it's turned, the layer you're on and what's locked are
   kept for each world and server, and come back when you rejoin.
+
+<p align="center">
+  <img src="docs/images/promo/04-placement.png" alt="Schematic screen, Placement: locks, turn, mirror, bring here" width="760">
+</p>
 
 ### A clean view
 
@@ -146,6 +154,10 @@ release has one jar per loader and Minecraft version:
   placed yourself (at most every few seconds), a toast and sparkles when a layer is done (and on to the next layer), and
   fireworks with a summary (time, blocks, accuracy) when the whole build is finished. Sounds follow the Blocks volume
   slider; each part can be switched off in the config.
+
+<p align="center">
+  <img src="docs/images/promo/02-in-your-world.png" alt="The schematic's box and the tool panel while the stick is in hand" width="760">
+</p>
 
 ### Placing (Create-style)
 
@@ -239,6 +251,14 @@ release has one jar per loader and Minecraft version:
   `~/.blockcompanion/progress/` for BlockDesigner's BlockCompanion Plugin. The [progress file format](docs/progress-format.md)
   describes it.
 
+<p align="center">
+  <img src="docs/images/promo/03-resource-list.png" alt="The resource list: needed, placed, carried, in chests and still to get" width="760">
+</p>
+
+<p align="center">
+  <img src="docs/images/promo/05-autobuild.png" alt="AutoBuild at work, with progress on the action bar" width="760">
+</p>
+
 ### Live link to BlockDesigner
 
 With BlockDesigner open and its BlockCompanion Plugin (1.2.0 or later) on, the game and the app find each other on
@@ -262,6 +282,10 @@ this computer; the [link protocol](docs/link-protocol.md) describes how.
   shared placements of an earlier version switch to the new one for everyone following them.
 - **Install mod…** in BlockCompanion Plugin puts the latest BlockCompanion into a game's `mods` folder (or a Paper server's
   `plugins`).
+
+<p align="center">
+  <img src="docs/images/promo/08-blockdesigner-link.png" alt="The same build open in BlockDesigner, linked live to the game" width="760">
+</p>
 
 ### Settings
 
@@ -316,6 +340,10 @@ Everything is also in `config/blockcompanion.properties` (written with the defau
 | `autoBuild.radius` | 0 | build only within this many blocks of you (0: the whole schematic) |
 | `autoBuild.only` | all | `all`, or `held`: only the block in your hand when it starts |
 | `link.enabled` | true | the live link to BlockDesigner |
+
+<p align="center">
+  <img src="docs/images/promo/07-settings.png" alt="Settings for ghosts, colours and keys, and the HUD editor" width="760">
+</p>
 
 ### Planned
 
