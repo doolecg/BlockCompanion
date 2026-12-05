@@ -88,6 +88,6 @@ public final class UiSelfTest {
         index = SHOTS.size() + 1;
         mc.gui.setScreen(null);
         BlockCompanionClient.LOG.info("UI self-test done");
-        if ("1".equals(System.getenv("BLOCKCOMPANION_SELFTEST_QUIT"))) mc.stop();
+        if ("1".equals(System.getenv("BLOCKCOMPANION_SELFTEST_QUIT"))) PlaceSelfTest.quit(mc);
     }
 }

@@ -13,7 +13,7 @@
   <a href="https://github.com/doolecg/BlockCompanion/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/doolecg/BlockCompanion?label=release"></a>
   <a href="https://github.com/doolecg/BlockCompanion/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/doolecg/BlockCompanion/total"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/doolecg/BlockCompanion"></a>
-  <img alt="Minecraft 1.21.1, 26.2 and 26.3" src="https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.2%20%7C%2026.3-62B47A">
+  <img alt="Minecraft 1.21.1, 26.1.2, 26.2 and 26.3" src="https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3-62B47A">
   <img alt="Fabric, NeoForge, Paper" src="https://img.shields.io/badge/loaders-Fabric%20%7C%20NeoForge%20%7C%20Paper-DBB36B">
 </p>
 
@@ -26,7 +26,7 @@ editor for Minecraft builds) saves, whole projects included, and saves builds fr
 BlockDesigner opens. With BlockDesigner's BlockCompanion Plugin it links live: send the project you're working on
 into the game, see the game follow your edits, and see in the app what is built and what your chests hold.
 
-It is a client mod for **Fabric** and **NeoForge** on **Minecraft 1.21.1, 26.2 and 26.3**, plus a
+It is a client mod for **Fabric** and **NeoForge** on **Minecraft 1.21.1, 26.1.2, 26.2 and 26.3**, plus a
 **Paper / Spigot** plugin (1.21.1, 26.2 and 26.3; Bukkit API) for servers without mods. It is in early development; the [plan](docs/plan.md) lists
 what comes next.
 
@@ -45,6 +45,8 @@ release has one jar per loader and Minecraft version:
 |---|---|
 | `blockcompanion-fabric-1.21.1-<version>.jar` | Fabric, Minecraft 1.21.1 (needs [Fabric API](https://modrinth.com/mod/fabric-api)) |
 | `blockcompanion-neoforge-1.21.1-<version>.jar` | NeoForge, Minecraft 1.21.1 |
+| `blockcompanion-fabric-26.1.2-<version>.jar` | Fabric, Minecraft 26.1.2 (needs Fabric API) |
+| `blockcompanion-neoforge-26.1.2-<version>.jar` | NeoForge, Minecraft 26.1.2 |
 | `blockcompanion-fabric-26.2-<version>.jar` | Fabric, Minecraft 26.2 (needs Fabric API) |
 | `blockcompanion-neoforge-26.2-<version>.jar` | NeoForge, Minecraft 26.2 |
 | `blockcompanion-fabric-26.3-<version>.jar` | Fabric, Minecraft 26.3 (needs Fabric API) |
@@ -383,6 +385,8 @@ The jars end up in:
 |---|---|
 | `mc-1.21.1/fabric/build/libs/blockcompanion-fabric-1.21.1-<version>.jar` | Fabric, Minecraft 1.21.1 |
 | `mc-1.21.1/neoforge/build/libs/blockcompanion-neoforge-1.21.1-<version>.jar` | NeoForge, Minecraft 1.21.1 |
+| `mc-26.1/fabric/build/libs/blockcompanion-fabric-26.1.2-<version>.jar` | Fabric, Minecraft 26.1.2 |
+| `mc-26.1/neoforge/build/libs/blockcompanion-neoforge-26.1.2-<version>.jar` | NeoForge, Minecraft 26.1.2 |
 | `mc-26.2/fabric/build/libs/blockcompanion-fabric-26.2-<version>.jar` | Fabric, Minecraft 26.2 |
 | `mc-26.2/neoforge/build/libs/blockcompanion-neoforge-26.2-<version>.jar` | NeoForge, Minecraft 26.2 |
 | `mc-26.3/fabric/build/libs/blockcompanion-fabric-26.3-<version>.jar` | Fabric, Minecraft 26.3 |

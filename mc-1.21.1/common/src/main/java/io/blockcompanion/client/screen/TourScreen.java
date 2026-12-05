@@ -22,7 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The guide's tour in the world: a small demo schematic (a hut) is loaded on the ground just in front of the player,
+ * The guide's tour in the world: a small demo schematic (a hut) is loaded on the most even ground near the player,
  * only on this client, and each step moves the player (when they can fly) and turns their view to what it explains:
  * ghosts (its walls), red wrong blocks (its stone brick path over the ground), orange blocks in the way (the ground
  * inside, where it has air), the box, and layers. The world stays running behind a panel at the bottom with Back, Skip tour and
@@ -133,11 +133,40 @@ public final class TourScreen extends Screen {
         savedBoxesAlways = BlockCompanionClient.config().boxesAlways;
         BlockCompanionClient.config().boxesAlways = true;
 
-        forward = p.getDirection();
-        right = forward.getClockWise();
+        // The hut goes where the ground under all of it is most even, straight ahead if that is as good. On a hillside or
+        // in a forest, a spot a few blocks further, to one side or behind sits on the ground instead of in it.
         BlockPos feet = p.blockPosition();
-        BlockPos near = feet.relative(forward, 2).relative(right, -(W / 2));
-        corner = near.atY(ground(near.relative(right, W / 2).relative(forward, D / 2), feet.getY()));
+        Direction facing = p.getDirection();
+        java.util.Map<Long, Integer> heights = new java.util.HashMap<>();
+        double best = Double.MAX_VALUE;
+        for (Direction dir : new Direction[]{facing, facing.getClockWise(), facing.getCounterClockWise(), facing.getOpposite()}) {
+            Direction side = dir.getClockWise();
+            for (int ahead = 2; ahead <= 6; ahead++) {
+                for (int shift = -3; shift <= 3; shift++) {
+                    BlockPos near = feet.relative(dir, ahead).relative(side, shift - W / 2);
+                    int[] hs = new int[W * D];
+                    int n = 0;
+                    for (int x = 0; x < W; x++) {
+                        for (int z = 0; z < D; z++) {
+                            BlockPos column = near.relative(side, x).relative(dir, z);
+                            hs[n++] = heights.computeIfAbsent(column.asLong(), k -> ground(column, feet.getY()));
+                        }
+                    }
+                    java.util.Arrays.sort(hs);
+                    int level = hs[n / 2];
+                    double uneven = 0;
+                    for (int h : hs) uneven += Math.abs(h - level);
+                    // Mostly how far the ground is from level on average, then a little for distance and for turning.
+                    double score = uneven / n + (ahead - 2) * 0.05 + Math.abs(shift) * 0.05 + (dir == facing ? 0 : 0.3);
+                    if (score < best) {
+                        best = score;
+                        forward = dir;
+                        right = side;
+                        corner = near.atY(level);
+                    }
+                }
+            }
+        }
 
         Structure s = new Structure();
         BlockState floor = BlockState.of("minecraft:stone_bricks"), wall = BlockState.of("minecraft:oak_planks");
@@ -165,12 +194,17 @@ public final class TourScreen extends Screen {
         beginMove();
     }
 
-    /** The top solid block's height in this column, from a little above the player down; the player's feet if none. */
+    /**
+     * The top solid ground block's height in this column, from above the player down; trees don't count. Just under the
+     * player's feet if there is none.
+     */
     private int ground(BlockPos column, int feetY) {
         BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos();
-        for (int y = feetY + 2; y >= feetY - 24; y--) {
+        for (int y = feetY + 8; y >= feetY - 24; y--) {
             m.set(column.getX(), y, column.getZ());
-            if (minecraft.level.getBlockState(m).isFaceSturdy(minecraft.level, m, Direction.UP)) return y;
+            net.minecraft.world.level.block.state.BlockState state = minecraft.level.getBlockState(m);
+            if (state.is(net.minecraft.tags.BlockTags.LOGS) || state.is(net.minecraft.tags.BlockTags.LEAVES)) continue;
+            if (state.isFaceSturdy(minecraft.level, m, Direction.UP)) return y;
         }
         return feetY - 1;
     }

@@ -1,3 +1,19 @@
+# BlockCompanion 0.4.8
+
+Minecraft 26.1.2 support, and the guide's tutorial and tour now start on flat ground. For Minecraft 1.21.1, 26.1.2,
+26.2 and 26.3 on Fabric and NeoForge, and the Paper plugin.
+
+## New
+- **Minecraft 26.1.2:** Fabric and NeoForge builds.
+
+## Fixed
+- **Tutorial:** picks a flat, dry spot near you, levels the ground around it and waits until the land is ready before
+  the first step. It no longer starts inside a hill or with the world half loaded.
+- **Tour** (Show me in the world): the demo build goes on the flattest ground in front of or beside you. It no longer
+  sinks into the ground or sits in the trees.
+
+---
+
 # BlockCompanion 0.4.7
 
 A simpler look: the screens and the HUD now have a Simple and an Advanced mode. For Minecraft 1.21.1, 26.2 and 26.3 on

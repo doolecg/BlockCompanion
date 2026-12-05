@@ -24,6 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JARS = [
     "blockcompanion-fabric-1.21.1-{v}.jar",
     "blockcompanion-neoforge-1.21.1-{v}.jar",
+    "blockcompanion-fabric-26.1.2-{v}.jar",
+    "blockcompanion-neoforge-26.1.2-{v}.jar",
     "blockcompanion-fabric-26.2-{v}.jar",
     "blockcompanion-neoforge-26.2-{v}.jar",
     "blockcompanion-fabric-26.3-{v}.jar",
@@ -77,7 +79,22 @@ def release_notes(version):
     first = section.splitlines()[0] if section else ""
     if first.strip() != f"# BlockCompanion {version}":
         sys.exit(f"RELEASE_NOTES.md starts with {first!r}, expected '# BlockCompanion {version}'. Write the notes first.")
-    return section + "\n"
+    return unwrap(section) + "\n"
+
+
+def unwrap(text):
+    """Joins hard-wrapped lines: GitHub shows every line break in a release body, so a wrapped sentence would break."""
+    out = []
+    for line in text.split("\n"):
+        s = line.rstrip()
+        starts_block = (not s.strip() or re.match(r"\s*([-*+]|\d+\.)\s", s)
+                        or s.lstrip().startswith(("#", "```", "|", ">")) or s.strip() == "---")
+        prev = out[-1] if out else ""
+        if not starts_block and prev.strip() and not prev.lstrip().startswith(("#", "```", "|")):
+            out[-1] = prev + " " + s.strip()
+        else:
+            out.append(s)
+    return "\n".join(out)
 
 
 def main():

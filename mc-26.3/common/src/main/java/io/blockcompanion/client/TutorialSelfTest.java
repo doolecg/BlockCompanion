@@ -241,7 +241,7 @@ final class TutorialSelfTest {
     private static void finish(Minecraft mc, String message) {
         finished = true;
         BlockCompanionClient.LOG.info(message);
-        if ("1".equals(System.getenv("BLOCKCOMPANION_SELFTEST_QUIT"))) mc.stop();
+        if ("1".equals(System.getenv("BLOCKCOMPANION_SELFTEST_QUIT"))) PlaceSelfTest.quit(mc);
     }
 
     /** Turns to look at the middle of a placement's box. */

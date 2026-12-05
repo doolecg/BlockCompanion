@@ -44,7 +44,12 @@ jar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
+// ./gradlew :paper:runServer -PpaperVersion=26.3 tests on a newer server: its own run folder, and Java 25 for 26.x.
 tasks.named('runServer') {
-    minecraftVersion '1.21.1'
-    runDirectory = file('run')
+    def mc = (findProperty('paperVersion') ?: '1.21.1').toString()
+    minecraftVersion mc
+    runDirectory = file(mc == '1.21.1' ? 'run' : "run-${mc}")
+    if (!mc.startsWith('1.')) {
+        javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+    }
 }

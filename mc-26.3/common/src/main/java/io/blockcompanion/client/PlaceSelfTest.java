@@ -70,7 +70,7 @@ final class PlaceSelfTest {
         ticks++;
         if (ticks == quitAt && "1".equals(System.getenv("BLOCKCOMPANION_SELFTEST_QUIT"))) {
             BlockCompanionClient.LOG.info("Place self-test: closing the game");
-            mc.stop();
+            quit(mc);
             return;
         }
         IntegratedServer server = mc.getSingleplayerServer();
@@ -262,5 +262,24 @@ final class PlaceSelfTest {
         }
         BlockCompanionClient.LOG.info("Place self-test: done");
         quitAt = ticks + 60;
+    }
+
+    /**
+     * Closes the game after a self-test. In the development launch, Architectury's class transformer leaves thread pools
+     * running that keep Java open after the game has shut down (26.2 and later no longer end the process themselves), so a
+     * timer ends the process once the game has had time to close properly.
+     */
+    static void quit(Minecraft mc) {
+        Thread end = new Thread(() -> {
+            try {
+                Thread.sleep(8000);
+            } catch (InterruptedException e) {
+                return;
+            }
+            Runtime.getRuntime().halt(0);
+        }, "BlockCompanion self-test exit");
+        end.setDaemon(true);
+        end.start();
+        mc.stop();
     }
 }

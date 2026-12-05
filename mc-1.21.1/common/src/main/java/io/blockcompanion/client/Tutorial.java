@@ -212,7 +212,12 @@ public final class Tutorial {
     /** The live link's state when its step began, so that a link the tutorial started is stopped again. */
     private static boolean linkReached, linkWasRunning;
 
-    /** Where area 0's middle is: the ground block the player first stood on. The other areas are east of it. */
+    /** The search for flat land, while it runs on the first visit; it ends with area 0's middle (x, ground y, z). */
+    private static java.util.concurrent.CompletableFuture<int[]> spotSearch;
+    /** Whether the server is shaping the land, and (set by the server) whether it has finished. */
+    private static boolean shaping;
+    private static volatile boolean landShaped;
+    /** Where area 0's middle is: a ground block on flat land near where the player first stood. The other areas are east of it. */
     private static int baseX, groundY, baseZ;
     /** The schematic in each area, once loaded: a demo in chapter 1, the platform (a library file) in area 7. */
     private static final LoadedPlacement[] AREA_PLACEMENTS = new LoadedPlacement[LAST_AREA + 1];
@@ -257,6 +262,9 @@ public final class Tutorial {
         praisedAt = -1;
         setUpAt = -1;
         shapeAt = -1;
+        spotSearch = null;
+        shaping = false;
+        landShaped = false;
         closed = false;
         sawScreen = false;
         waitingSchematic = null;
@@ -275,9 +283,25 @@ public final class Tutorial {
         // Two seconds after that, once the areas' chunks have loaded too, the land is shaped and the first step starts.
         if (step < 0) {
             if (ticks == 40) start(mc);
+            if (spotSearch != null && spotSearch.isDone()) {
+                int[] spot = spotSearch.exceptionally(e -> null).getNow(null);
+                spotSearch = null;
+                if (spot == null) {
+                    BlockPos feet = mc.player.blockPosition();
+                    spot = new int[]{feet.getX(), feet.getY() - 1, feet.getZ()};
+                }
+                writeSpot(spotFile(mc), spot);
+                build(mc, spot);
+            }
             if (shapeAt >= 0 && ticks >= shapeAt) {
                 shapeAt = -1;
+                landShaped = false;
+                shaping = true;
                 shapeLand(mc);
+            }
+            // The server makes the areas' chunks while it shapes the land, which can take a while far from spawn.
+            if (shaping && landShaped) {
+                shaping = false;
                 step = 0;
                 stepStartedAt = ticks;
                 goToArea(mc, 0);
@@ -326,18 +350,25 @@ public final class Tutorial {
         wroteFiles = true;
         removeSchematicFiles();
 
-        // The first time, the tutorial is built where the player stands, and that spot is written down in the world
-        // folder. Later visits read it back and build in the same place, wherever the player was when they left.
-        java.nio.file.Path spotFile = spotFile(mc);
-        int[] spot = readSpot(spotFile);
-        if (spot == null) {
-            BlockPos feet = mc.player.blockPosition();
-            spot = new int[]{feet.getX(), feet.getY() - 1, feet.getZ()};
-            writeSpot(spotFile, spot);
+        // The first time, the tutorial looks for flat, dry land near the player, big enough for every area, and that
+        // spot is written down in the world folder. Later visits read it back and build in the same place, wherever the
+        // player was when they left.
+        int[] spot = readSpot(spotFile(mc));
+        if (spot != null) {
+            build(mc, spot);
+            return;
         }
+        BlockPos feet = mc.player.blockPosition();
+        net.minecraft.server.level.ServerLevel level = mc.getSingleplayerServer().overworld();
+        spotSearch = java.util.concurrent.CompletableFuture.supplyAsync(() -> findFlatSpot(level, feet.getX(), feet.getZ()));
+    }
+
+    /** Builds the tutorial at {@code spot} (area 0's middle: x, ground y, z): takes the player there and gets the land ready. */
+    private static void build(Minecraft mc, int[] spot) {
         baseX = spot[0];
         groundY = spot[1];
         baseZ = spot[2];
+        command(mc, "tp @a " + baseX + ".5 " + (groundY + 1) + " " + baseZ + ".5");
         // Load (and generate) every area's chunks now and keep them loaded, so the areas can be built and visited.
         command(mc, "forceload add " + (baseX - 40) + " " + (baseZ - 40) + " " + (areaX(LAST_AREA) + 40) + " " + (baseZ + 40));
         // A sunny day that stays sunny, and no chat lines or pop-ups that would cover the tutorial. Minecraft 26.x
@@ -744,11 +775,64 @@ public final class Tutorial {
     // ---- shaping the land --------------------------------------------------------------------------------------------
 
     /** How far the flat ground reaches around the areas, in blocks. */
-    private static final int FLAT_MARGIN = 12;
+    private static final int FLAT_MARGIN = 20;
     /** How wide the slope is between the flat ground and the land around it. */
-    private static final int FEATHER = 10;
+    private static final int FEATHER = 14;
     /** Past the slope, trees are cleared this much further, so none are left cut in half. */
     private static final int TREE_MARGIN = 5;
+
+    /** How far from where the player first stands the search for flat land looks, and how far apart its tries are. */
+    private static final int SEARCH_RADIUS = 192, SEARCH_STEP = 24;
+    /** How far apart the ground heights are read. */
+    private static final int SAMPLE_STEP = 8;
+
+    /**
+     * Finds where to build the tutorial: the spot near {@code (px, pz)} whose land, under every area and the slope around
+     * them, is the most even and above the sea. It reads the world generator's heights, once, on a grid that every try
+     * shares, so no chunk has to be made. Returns area 0's middle (x, ground y, z), or null if nothing could be read.
+     */
+    static int[] findFlatSpot(net.minecraft.server.level.ServerLevel level, int px, int pz) {
+        net.minecraft.world.level.chunk.ChunkGenerator generator = level.getChunkSource().getGenerator();
+        net.minecraft.world.level.levelgen.RandomState random = level.getChunkSource().randomState();
+        int west = FLAT_MARGIN + FEATHER, east = LAST_AREA * AREA_SPACING + FLAT_MARGIN + FEATHER, side = FLAT_MARGIN + FEATHER;
+        int s = SAMPLE_STEP;
+        int x0 = px - SEARCH_RADIUS - west, z0 = pz - SEARCH_RADIUS - side;
+        int nx = (2 * SEARCH_RADIUS + west + east) / s + 1, nz = (2 * SEARCH_RADIUS + 2 * side) / s + 1;
+        // The top solid block at each grid point (water doesn't count as ground).
+        int[] ground = new int[nx * nz];
+        java.util.stream.IntStream.range(0, nx * nz).parallel().forEach(i -> ground[i] = generator.getBaseHeight(
+                x0 + (i % nx) * s, z0 + (i / nx) * s, net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, level, random) - 1);
+        // Ground below this is under water.
+        int dry = level.getSeaLevel() - 1;
+        int fx = (west + east) / s + 1, fz = 2 * side / s + 1, step = Math.max(1, SEARCH_STEP / s);
+        int[] heights = new int[fx * fz];
+        int[] best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int tz = 0; tz + fz <= nz; tz += step) {
+            for (int tx = 0; tx + fx <= nx; tx += step) {
+                int n = 0, water = 0;
+                for (int dz = 0; dz < fz; dz++) {
+                    for (int dx = 0; dx < fx; dx++) {
+                        int h = ground[(tz + dz) * nx + tx + dx];
+                        if (h < dry) water++;
+                        heights[n++] = h;
+                    }
+                }
+                java.util.Arrays.sort(heights);
+                int middle = heights[n / 2];
+                double uneven = 0;
+                for (int h : heights) uneven += Math.abs(h - middle);
+                int cx = x0 + tx * s + west, cz = z0 + tz * s + side;
+                // Mostly how far the land is from level on average, then water, then (a little) how far away it is.
+                double score = uneven / n + water * 4.0 + Math.hypot(cx - px, cz - pz) / 64.0;
+                if (score < bestScore) {
+                    bestScore = score;
+                    best = new int[]{cx, middle, cz};
+                }
+            }
+        }
+        return best;
+    }
 
     /**
      * Levels one long strip of land for all the areas, at the height the player started on. Around the strip the ground
@@ -784,6 +868,7 @@ public final class Tutorial {
                 }
             }
             layPath(level, flatY);
+            landShaped = true;
         });
     }
 

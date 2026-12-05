@@ -20,6 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULES = [
     ("mc-1.21.1/fabric", "blockcompanion-fabric-1.21.1", "fabric.mod.json", r'"version"\s*:\s*"([^"]+)"'),
     ("mc-1.21.1/neoforge", "blockcompanion-neoforge-1.21.1", "META-INF/neoforge.mods.toml", r'(?m)^version\s*=\s*"([^"]+)"'),
+    ("mc-26.1/fabric", "blockcompanion-fabric-26.1.2", "fabric.mod.json", r'"version"\s*:\s*"([^"]+)"'),
+    ("mc-26.1/neoforge", "blockcompanion-neoforge-26.1.2", "META-INF/neoforge.mods.toml", r'(?m)^version\s*=\s*"([^"]+)"'),
     ("mc-26.2/fabric", "blockcompanion-fabric-26.2", "fabric.mod.json", r'"version"\s*:\s*"([^"]+)"'),
     ("mc-26.2/neoforge", "blockcompanion-neoforge-26.2", "META-INF/neoforge.mods.toml", r'(?m)^version\s*=\s*"([^"]+)"'),
     ("mc-26.3/fabric", "blockcompanion-fabric-26.3", "fabric.mod.json", r'"version"\s*:\s*"([^"]+)"'),
