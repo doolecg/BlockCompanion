@@ -118,6 +118,11 @@ public final class AutoPlacePlanner {
         return "upper".equals(want.get("half")) || "head".equals(want.get("part"));
     }
 
+    /** True if {@code want} is the upper half of the two-block block (a door, a tall plant) whose lower half is {@code below}. */
+    public static boolean upperHalfOf(BlockState want, BlockState below) {
+        return "upper".equals(want.get("half")) && "lower".equals(below.get("half")) && want.name().equals(below.name());
+    }
+
     /**
      * Something real holds the cell up: the cell itself (a slab to make double) or a neighbour that isn't air-like and
      * doesn't react to a click. Anti-cheat plugins flag blocks placed against nothing; a neighbour that reacts to use

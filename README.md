@@ -131,8 +131,9 @@ release has one jar per loader and Minecraft version:
   mid-air. It sends the same click a player would, so it works in survival on vanilla and Paper servers. Without the
   block in hand it takes it from your inventory; on a BlockCompanion server (and in singleplayer) it fetches it from
   your linked chests. With nothing to place from, nothing is placed and a hint says what's needed. A BlockCompanion
-  server can switch it off. It never clicks a cell that already holds a block or the same cell twice in a row, skips the
-  upper half of doors and beds (it comes with the lower one), and holding right-click with a block doesn't keep
+  server can switch it off. It never clicks a cell that already holds a block or the same cell twice in a row, and never
+  starts a second door or bed: a click on the top half of a ghost door places the whole door. With easy place off, a
+  door in your hand still goes in the way its ghost shows, unless the server forbids easy place. Holding right-click with a block doesn't keep
   flapping doors and trapdoors or opening chests inside a shown schematic.
 - **Auto place** (off by default; switch it in the settings or with its key, which has none until you set one): the
   missing blocks within your reach place themselves, bottom layer first and nearest first, turned the right way, from

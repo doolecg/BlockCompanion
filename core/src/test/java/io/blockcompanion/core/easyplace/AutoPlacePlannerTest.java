@@ -141,6 +141,18 @@ class AutoPlacePlannerTest {
     }
 
     @Test
+    void theUpperHalfBelongsToTheSameBlocksLowerHalf() {
+        BlockState upper = s("oak_door[facing=north,half=upper,hinge=left]"), lower = s("oak_door[facing=north,half=lower,hinge=left]");
+        assertThat(AutoPlacePlanner.upperHalfOf(upper, lower)).isTrue();
+        assertThat(AutoPlacePlanner.upperHalfOf(s("tall_grass[half=upper]"), s("tall_grass[half=lower]"))).isTrue();
+        assertThat(AutoPlacePlanner.upperHalfOf(lower, lower)).isFalse();
+        assertThat(AutoPlacePlanner.upperHalfOf(upper, upper)).isFalse();
+        assertThat(AutoPlacePlanner.upperHalfOf(upper, s("birch_door[facing=north,half=lower,hinge=left]"))).isFalse();
+        assertThat(AutoPlacePlanner.upperHalfOf(upper, STONE)).isFalse();
+        assertThat(AutoPlacePlanner.upperHalfOf(s("red_bed[facing=north,part=head]"), s("red_bed[facing=north,part=foot]"))).isFalse();
+    }
+
+    @Test
     void anOpenOrPoweredDoorCountsAsPlacedAndIsLeftAlone() {
         BlockState want = s("oak_door[facing=north,half=lower,hinge=left,open=false,powered=false]");
         BlockState opened = s("oak_door[facing=north,half=lower,hinge=left,open=true,powered=true]");

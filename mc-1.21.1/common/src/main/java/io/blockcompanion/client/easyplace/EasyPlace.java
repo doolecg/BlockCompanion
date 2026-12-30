@@ -174,15 +174,19 @@ public final class EasyPlace {
         CellRay.Hit h = CellRay.cast(eye.x, eye.y, eye.z, look.x, look.y, look.z, Math.min(reach, realDist), (x, y, z) -> {
             if (!box.contains(x, y, z) || !layers.isVisible(y - box.minY())) return false;
             io.blockcompanion.core.model.BlockState want = placement.stateAt(x, y, z);
-            // A door's or bed's other half comes with the first: aiming at it would start a second door.
-            if (want.isAir() || AutoPlacePlanner.secondHalf(want)) return false;
-            return placeable(want, StateMapper.toCore(level.getBlockState(mpos.set(x, y, z))));
+            if (want.isAir() || !placeable(want, StateMapper.toCore(level.getBlockState(mpos.set(x, y, z))))) return false;
+            if (!AutoPlacePlanner.secondHalf(want)) return true;
+            // A door's or bed's other half comes with the first. Aiming at a door's upper half, at eye level, means the lower one.
+            io.blockcompanion.core.model.BlockState below = placement.stateAt(x, y - 1, z);
+            return AutoPlacePlanner.upperHalfOf(want, below) && layers.isVisible(y - 1 - box.minY())
+                    && placeable(below, StateMapper.toCore(level.getBlockState(mpos.set(x, y - 1, z))));
         });
         if (h == null) return null;
-        io.blockcompanion.core.model.BlockState want = placement.stateAt(h.x(), h.y(), h.z());
+        int down = AutoPlacePlanner.secondHalf(placement.stateAt(h.x(), h.y(), h.z())) ? 1 : 0;
+        io.blockcompanion.core.model.BlockState want = placement.stateAt(h.x(), h.y() - down, h.z());
         BlockState wantMc = StateMapper.toMc(want);
         if (wantMc == null) return null;
-        return new Target(new BlockPos(h.x(), h.y(), h.z()), direction(h.face()), new Vec3(h.hx(), h.hy(), h.hz()), h.distance(), want, wantMc);
+        return new Target(new BlockPos(h.x(), h.y() - down, h.z()), direction(h.face()), new Vec3(h.hx(), h.hy() - down, h.hz()), h.distance(), want, wantMc);
     }
 
     /** A cell easy place can fill: missing, or a single slab that should be a double one. */
@@ -221,8 +225,9 @@ public final class EasyPlace {
     public boolean onUse(Minecraft mc, List<LoadedPlacement> shown) {
         long lastUse = lastUseTick;
         lastUseTick = ticks;
-        if (!enabled() || shown.isEmpty()) return false;
+        if (shown.isEmpty()) return false;
         Target t = findAny(mc, shown, 1f);
+        if (!enabled() && !doorInHand(mc.player, t)) return false;
         if (t == null) return repeatOnReactive(mc, shown, lastUse);
         // Clicked a moment ago and not there yet: wait for the server's answer rather than click it again.
         if (cooldowns.cooling(t.pos().getX(), t.pos().getY(), t.pos().getZ(), ticks)) return true;
@@ -260,6 +265,16 @@ public final class EasyPlace {
         }
         placeOnce(mc, t, hand);
         return true;
+    }
+
+    /**
+     * A ghost door with its item in hand follows the ghost even with easy place off (but not where the server forbids it):
+     * the game turns a door by where the player stands and clicks, so it would come out the wrong way round.
+     */
+    private boolean doorInHand(LocalPlayer player, Target t) {
+        if (t == null || blockedByServer || !t.want().path().endsWith("_door")) return false;
+        Item door = t.wantMc().getBlock().asItem();
+        return player.getMainHandItem().is(door) || player.getOffhandItem().is(door);
     }
 
     /** A manual click on {@code t}: the cell gets its cooldown, then the block is placed. */
