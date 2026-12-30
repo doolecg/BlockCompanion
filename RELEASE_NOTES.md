@@ -1,10 +1,11 @@
 # BlockCompanion 0.4.8
 
 Minecraft 26.1.2 support, and the guide's tutorial and tour now start on flat ground. For Minecraft 1.21.1, 26.1.2,
-26.2 and 26.3 on Fabric and NeoForge, and the Paper plugin.
+26.2, 26.3 and 26.4.1 on Fabric and NeoForge, and the Paper plugin.
 
 ## New
 - **Minecraft 26.1.2:** Fabric and NeoForge builds.
+- **Minecraft 26.4.1:** Fabric and NeoForge builds.
 
 ## Fixed
 - **Tutorial:** picks a flat, dry spot near you, levels the ground around it and waits until the land is ready before

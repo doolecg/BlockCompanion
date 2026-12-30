@@ -13,7 +13,7 @@
   <a href="https://github.com/doolecg/BlockCompanion/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/doolecg/BlockCompanion?label=release"></a>
   <a href="https://github.com/doolecg/BlockCompanion/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/doolecg/BlockCompanion/total"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/doolecg/BlockCompanion"></a>
-  <img alt="Minecraft 1.21.1, 26.1.2, 26.2 and 26.3" src="https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3-62B47A">
+  <img alt="Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1" src="https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3%20%7C%2026.4.1-62B47A">
   <img alt="Fabric, NeoForge, Paper" src="https://img.shields.io/badge/loaders-Fabric%20%7C%20NeoForge%20%7C%20Paper-DBB36B">
 </p>
 
@@ -26,8 +26,8 @@ editor for Minecraft builds) saves, whole projects included, and saves builds fr
 BlockDesigner opens. With BlockDesigner's BlockCompanion Plugin it links live: send the project you're working on
 into the game, see the game follow your edits, and see in the app what is built and what your chests hold.
 
-It is a client mod for **Fabric** and **NeoForge** on **Minecraft 1.21.1, 26.1.2, 26.2 and 26.3**, plus a
-**Paper / Spigot** plugin (1.21.1, 26.2 and 26.3; Bukkit API) for servers without mods. It is in early development; the [plan](docs/plan.md) lists
+It is a client mod for **Fabric** and **NeoForge** on **Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1**, plus a
+**Paper / Spigot** plugin (1.21.1, 26.2, 26.3 and 26.4.1; Bukkit API) for servers without mods. It is in early development; the [plan](docs/plan.md) lists
 what comes next.
 
 **Contents:** [Download](#download-and-install) · [Features](#features) · [Building from source](#building-from-source) · [Project layout](#project-layout)
@@ -51,7 +51,9 @@ release has one jar per loader and Minecraft version:
 | `blockcompanion-neoforge-26.2-<version>.jar` | NeoForge, Minecraft 26.2 |
 | `blockcompanion-fabric-26.3-<version>.jar` | Fabric, Minecraft 26.3 (needs Fabric API) |
 | `blockcompanion-neoforge-26.3-<version>.jar` | NeoForge, Minecraft 26.3 |
-| `blockcompanion-paper-<version>.jar` | Paper and Spigot servers, 1.21.1, 26.2 and 26.3 (goes in `plugins`) |
+| `blockcompanion-fabric-26.4.1-<version>.jar` | Fabric, Minecraft 26.4.1 (needs Fabric API) |
+| `blockcompanion-neoforge-26.4.1-<version>.jar` | NeoForge, Minecraft 26.4.1 |
+| `blockcompanion-paper-<version>.jar` | Paper and Spigot servers, 1.21.1, 26.2, 26.3 and 26.4.1 (goes in `plugins`) |
 
 1. Download the jar for your loader and Minecraft version.
    Or let BlockDesigner do it: BlockCompanion Plugin's **Install mod…** puts the right jar into a game's `mods` folder.
@@ -373,7 +375,7 @@ Everything is also in `config/blockcompanion.properties` (written with the defau
 
 You need a JDK to run Gradle (this repository points `org.gradle.java.home` in `gradle.properties` at a Temurin 26;
 change it to yours). Gradle downloads the JDKs the modules compile with (21 for the core, the Paper plugin and
-Minecraft 1.21.1, 25 for 26.3) through the Foojay toolchain resolver. Then:
+Minecraft 1.21.1, 25 for 26.x) through the Foojay toolchain resolver. Then:
 
 ```
 ./gradlew build
@@ -391,10 +393,12 @@ The jars end up in:
 | `mc-26.2/neoforge/build/libs/blockcompanion-neoforge-26.2-<version>.jar` | NeoForge, Minecraft 26.2 |
 | `mc-26.3/fabric/build/libs/blockcompanion-fabric-26.3-<version>.jar` | Fabric, Minecraft 26.3 |
 | `mc-26.3/neoforge/build/libs/blockcompanion-neoforge-26.3-<version>.jar` | NeoForge, Minecraft 26.3 |
+| `mc-26.4/fabric/build/libs/blockcompanion-fabric-26.4.1-<version>.jar` | Fabric, Minecraft 26.4.1 |
+| `mc-26.4/neoforge/build/libs/blockcompanion-neoforge-26.4.1-<version>.jar` | NeoForge, Minecraft 26.4.1 |
 | `paper/build/libs/blockcompanion-paper-<version>.jar` | Paper plugin |
 
 To try it in a development game: `./gradlew :mc-1.21.1:fabric:runClient` (or `:mc-1.21.1:neoforge:runClient`,
-`:mc-26.2:fabric:runClient`, `:mc-26.2:neoforge:runClient`, `:mc-26.3:fabric:runClient`, `:mc-26.3:neoforge:runClient`). `./gradlew :paper:runServer` starts a Paper 1.21.1
+`:mc-26.2:fabric:runClient`, `:mc-26.2:neoforge:runClient`, `:mc-26.3:fabric:runClient`, `:mc-26.3:neoforge:runClient`, `:mc-26.4:fabric:runClient`, `:mc-26.4:neoforge:runClient`). `./gradlew :paper:runServer` starts a Paper 1.21.1
 test server with the plugin in `paper/run`. The version is `mod_version` in `gradle.properties`.
 
 ### Tests
@@ -424,6 +428,7 @@ options on the wire), the live link (instance files, the token, projects, status
 | `mc-1.21.1/fabric`, `mc-1.21.1/neoforge` | 1.21.1 entry points and mod metadata |
 | `mc-26.2/common`, `mc-26.2/fabric`, `mc-26.2/neoforge` | The same for Minecraft 26.2 |
 | `mc-26.3/common`, `mc-26.3/fabric`, `mc-26.3/neoforge` | The same for Minecraft 26.3 |
+| `mc-26.4/common`, `mc-26.4/fabric`, `mc-26.4/neoforge` | The same for Minecraft 26.4.1 |
 | `paper/` | The Paper server plugin (Bukkit API only) |
 | `docs/plan.md` | The milestones and their status |
 | `docs/formats.md` | Which schematic formats are primary and why, and the `.bdproj` layout |

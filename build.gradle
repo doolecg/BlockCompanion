@@ -2,8 +2,8 @@
 // version. Each mc-<version> folder is an Architectury multiloader group (common, fabric, neoforge); its build.gradle
 // holds the settings the three share.
 plugins {
-    id 'dev.architectury.loom' version '1.17.493' apply false
-    id 'dev.architectury.loom-no-remap' version '1.17.493' apply false
+    id 'dev.architectury.loom' version '1.17.495' apply false
+    id 'dev.architectury.loom-no-remap' version '1.17.495' apply false
     id 'architectury-plugin' version '3.5.170' apply false
     id 'com.gradleup.shadow' version '9.4.3' apply false
 }
