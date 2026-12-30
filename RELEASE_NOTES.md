@@ -1,3 +1,15 @@
+# BlockCompanion 0.4.9
+
+Doors go in the right way round. For Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1 on Fabric and NeoForge, and the
+Paper plugin.
+
+## Fixed
+- **Doors:** a door you place on a ghost door now goes in the way the ghost shows, also when the schematic is turned or
+  mirrored. This works with easy place off too, unless the server forbids easy place.
+- **Clicks on the top half of a ghost door** now place the door. They did nothing before.
+
+---
+
 # BlockCompanion 0.4.8
 
 Minecraft 26.1.2 support, and the guide's tutorial and tour now start on flat ground. For Minecraft 1.21.1, 26.1.2,

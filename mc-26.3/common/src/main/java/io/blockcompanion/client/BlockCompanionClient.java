@@ -405,7 +405,6 @@ public final class BlockCompanionClient {
         if (PLACE_SELF_TEST) PlaceSelfTest.tick(mc);
         if (ChestSelfTest.ENABLED) ChestSelfTest.tick(mc);
         if (UiSelfTest.ENABLED) UiSelfTest.tick(mc);
-        if (PromoShots.ENABLED) PromoShots.tick(mc);
         if (++ticksSinceChange >= 40) saveNow();
         checkOverlaps();
     }
