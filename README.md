@@ -15,6 +15,7 @@
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/doolecg/BlockCompanion"></a>
   <img alt="Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1" src="https://img.shields.io/badge/Minecraft-1.21.1%20%7C%2026.1.2%20%7C%2026.2%20%7C%2026.3%20%7C%2026.4.1-62B47A">
   <img alt="Fabric, NeoForge, Paper" src="https://img.shields.io/badge/loaders-Fabric%20%7C%20NeoForge%20%7C%20Paper-DBB36B">
+  <a href="https://discord.gg/2vVK69Byt2"><img alt="Discord" src="https://img.shields.io/badge/Discord-join-5865F2"></a>
 </p>
 
 ---
