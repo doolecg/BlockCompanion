@@ -33,7 +33,7 @@ what comes next.
 **Contents:** [Download](#download-and-install) · [Features](#features) · [Building from source](#building-from-source) · [Project layout](#project-layout)
 
 <p align="center">
-  <img src="docs/images/promo/01-hero.png" alt="A schematic shown as ghost blocks in the world" width="860">
+  <img src="docs/images/promo/01-hero.jpg" alt="A cottage half built, with ghost blocks where the roof is missing" width="860">
 </p>
 
 ## Download and install
@@ -98,7 +98,7 @@ release has one jar per loader and Minecraft version:
   kept for each world and server, and come back when you rejoin.
 
 <p align="center">
-  <img src="docs/images/promo/04-placement.png" alt="Schematic screen: locks, turn, mirror, bring here" width="760">
+  <img src="docs/images/promo/04-schematics.jpg" alt="Schematic screen: the list on the left, bring here, turn, mirror and lock on the right" width="760">
 </p>
 
 ### A clean view
@@ -123,6 +123,10 @@ release has one jar per loader and Minecraft version:
   times a second rather than on every block.
 - **Two schematics on top of each other** (the same one loaded twice, say) are drawn and built twice: a line in chat
   says so once, so you can move or unload one.
+
+<p align="center">
+  <img src="docs/images/promo/02-wrong-blocks.jpg" alt="A wrong block in red and a block in the way in orange" width="760">
+</p>
 
 ### Building
 
@@ -165,7 +169,7 @@ release has one jar per loader and Minecraft version:
   slider; each part can be switched off in the config.
 
 <p align="center">
-  <img src="docs/images/promo/02-in-your-world.png" alt="The schematic's box and the tool panel while the stick is in hand" width="760">
+  <img src="docs/images/promo/03-easy-place.jpg" alt="A ghost door with its block in hand, ready to place" width="760">
 </p>
 
 ### Placing (Create-style)
@@ -196,11 +200,19 @@ release has one jar per loader and Minecraft version:
   modifiers (Alt, Ctrl, Shift or off: for moving, turning, corners, clearing and linking) are on the Building tab, with
   the reach (see [Settings](#settings)).
 
+<p align="center">
+  <img src="docs/images/promo/08-stick.jpg" alt="The schematic's box and the tool panel while the stick is in hand" width="760">
+</p>
+
 ### Layers
 
 - **PgUp / PgDn** step through the levels of the box you look at (or the selected one), like BlockDesigner's slice view. By default levels **build up** (the current
   one and everything below it); **Insert** switches to **one level** at a time. While you're not seeing them all, the
   corner shows the current level and how far it is built. Finishing the current level steps to the next one.
+
+<p align="center">
+  <img src="docs/images/promo/07-layers.jpg" alt="The cottage built up to its third layer" width="760">
+</p>
 
 ### Materials
 
@@ -264,11 +276,11 @@ release has one jar per loader and Minecraft version:
   describes it.
 
 <p align="center">
-  <img src="docs/images/promo/03-resource-list.png" alt="The resource list: needed, placed, carried, in chests and still to get" width="760">
+  <img src="docs/images/promo/05-materials.jpg" alt="The materials list: what you have and what is still to get" width="760">
 </p>
 
 <p align="center">
-  <img src="docs/images/promo/05-autobuild.png" alt="AutoBuild at work, with progress on the action bar" width="760">
+  <img src="docs/images/promo/06-autobuild.jpg" alt="AutoBuild at work, with progress on the action bar" width="760">
 </p>
 
 ### Live link to BlockDesigner
