@@ -26,6 +26,8 @@ public final class SyncClient {
     static final int CHUNKS_PER_TICK = 4;
     /** Ticks between two move messages while the player keeps moving a linked placement. */
     static final int MOVE_INTERVAL_TICKS = 4;
+    /** Ticks after the last move when the player counts as done, and the others may move it. */
+    static final int EDIT_DONE_TICKS = 20;
 
     /** Where downloaded schematics go and uploaded ones come from: the client's schematic library. */
     public interface Storage {
@@ -88,6 +90,10 @@ public final class SyncClient {
     private long seenVersion;
     private boolean moveDirty;
     private int ticksSinceMove;
+    /** We sent a move and hold the editing lock until {@link #releaseEditLock()}. */
+    private boolean editing;
+    /** The player's own lock on the linked placement as last seen, to notice it changing. */
+    private boolean seenLocked;
 
     private static final class Upload {
         final String hash, name;
@@ -398,6 +404,7 @@ public final class SyncClient {
             listener.changed();
             return;
         }
+        followLock(shared);
         if (cur.version() != seenVersion) {
             seenVersion = cur.version();
             if (!cur.pose().equals(shared.pose())) {
@@ -417,8 +424,26 @@ public final class SyncClient {
         if (moveDirty && ticksSinceMove >= MOVE_INTERVAL_TICKS) {
             send(new Message.PlacementMove(linked, cur.pose()));
             moveDirty = false;
+            editing = true;
             ticksSinceMove = 0;
         }
+        if (editing && !moveDirty && ticksSinceMove >= EDIT_DONE_TICKS) releaseEditLock();
+    }
+
+    /** The owner's own lock on their placement is everyone's: pass it on when it changes. */
+    private void followLock(SharedPlacement shared) {
+        boolean locked = model.lockedInPlace();
+        if (locked == seenLocked) return;
+        seenLocked = locked;
+        if (!shared.owner().equals(self) || shared.locked() == locked || LockRules.canOwnerLock(shared, actor()) != null) return;
+        setLocked(shared.id(), locked);
+        listener.notice(false, (locked ? "Locked " : "Unlocked ") + shared.name() + " for everyone");
+    }
+
+    /** Why the linked placement can't be moved right now (someone else locked it or is moving it), or null. */
+    public String moveRefusal() {
+        SharedPlacement shared = linked == null ? null : placements.get(linked);
+        return shared == null ? null : LockRules.canModify(shared, actor(), Long.MAX_VALUE, 0);
     }
 
     // ---- placements -----------------------------------------------------------------------------------------------
@@ -443,7 +468,12 @@ public final class SyncClient {
             return;
         }
         // While we are the one moving it, our own copy is at least as new as the echo.
-        if (self.equals(p.editor()) && (moveDirty || ticksSinceMove < MOVE_INTERVAL_TICKS * 5)) return;
+        boolean moving = moveDirty || ticksSinceMove < MOVE_INTERVAL_TICKS * 5;
+        if (moving && self.equals(p.editor())) return;
+        // The echo of our release may pass our next move on the way: only the editor changed, so there is nothing to put
+        // back. (A refused move comes back with the revision it had.)
+        if (moving && p.editor() == null && moveRefusal() == null && before != null && p.revision() > before.revision()
+                && p.pose().equals(before.pose())) return;
         ClientPlacementModel.Loaded cur = model.current();
         if (cur == null || cur.pose().equals(p.pose())) return;
         model.apply(p.pose());
@@ -453,14 +483,18 @@ public final class SyncClient {
     }
 
     private void link(UUID id, ClientPlacementModel.Loaded cur) {
+        if (editing) releaseEditLock();
         linked = id;
         linkedLibraryName = cur.libraryName();
         seenVersion = cur.version();
         moveDirty = false;
+        seenLocked = false;
     }
 
     /** Stops following; the player's placement stays as a local one. */
     public void unlink() {
+        if (editing && serverPresent) releaseEditLock();
+        editing = false;
         linked = null;
         linkedLibraryName = null;
         moveDirty = false;
@@ -657,6 +691,7 @@ public final class SyncClient {
 
     /** Drops the editing lock on the linked placement (the player is done moving it). */
     public void releaseEditLock() {
+        editing = false;
         if (linked != null) send(new Message.Lock(linked, Message.LockKind.EDIT, false));
     }
 

@@ -1,3 +1,23 @@
+# BlockCompanion 0.4.10
+
+Locks now hold for everyone, and turning a schematic no longer makes it drift. For Minecraft 1.21.1, 26.1.2, 26.2, 26.3
+and 26.4.1 on Fabric and NeoForge, and the Paper plugin. Update the server and the players for the best result.
+
+## Fixed
+- **Locks on shared schematics:** when you lock a schematic you shared, nobody else can move, turn or mirror it. Before,
+  the lock was only on your own copy. Other players see who locked it.
+- **Turning:** a schematic turns around one fixed point in its middle. Four turns bring it back to the same blocks.
+  Before, some sizes moved a little with every turn.
+- **Page Down** loops: past the bottom layer you are back at the top.
+
+## Changed
+- **Moving a shared schematic:** others can move it one second after you stop. Before, they had to wait ten seconds.
+- **Locking while someone is moving it** stops them at once.
+- **Admins** can't move a locked schematic by accident. They unlock it first. They can still delete it.
+- `editLockSeconds` is now 3 for new servers. It only matters for players with an older version.
+
+---
+
 # BlockCompanion 0.4.9
 
 Doors go in the right way round. For Minecraft 1.21.1, 26.1.2, 26.2, 26.3 and 26.4.1 on Fabric and NeoForge, and the

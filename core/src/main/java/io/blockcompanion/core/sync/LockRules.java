@@ -9,7 +9,8 @@ import java.util.UUID;
  * <ul>
  *   <li>Moving or deleting needs {@link Permission#PLACE} (or admin). Nobody but the holder may move a placement while
  *       someone else holds an unexpired editing lock on it, admins included (they can drop the lock first).</li>
- *   <li>An owner-locked placement can only be moved or deleted by its owner or an admin.</li>
+ *   <li>An owner-locked placement can only be moved by its owner; an admin unlocks it first. Its owner and admins may
+ *       delete it.</li>
  *   <li>Locking and unlocking takes {@link Permission#LOCK} and being the owner, or being an admin.</li>
  *   <li>An editing lock can be dropped by its holder or an admin.</li>
  * </ul>
@@ -38,12 +39,16 @@ public final class LockRules {
     public static String canModify(SharedPlacement p, Actor actor, long editExpiresAt, long now) {
         if (!actor.has(Permission.PLACE)) return "You may not change shared placements";
         if (editedByOther(p, actor, editExpiresAt, now)) return p.editorName() + " is moving " + p.name() + " right now";
-        if (p.locked() && !p.owner().equals(actor.id()) && !actor.admin()) return p.name() + " is locked by " + p.ownerName();
-        return null;
+        return p.locked() && !p.owner().equals(actor.id()) ? lockedBy(p) : null;
+    }
+
+    private static String lockedBy(SharedPlacement p) {
+        return p.name() + " is locked by " + p.ownerName();
     }
 
     public static String canDelete(SharedPlacement p, Actor actor, long editExpiresAt, long now) {
-        return canModify(p, actor, editExpiresAt, now);
+        String reason = canModify(p, actor, editExpiresAt, now);
+        return actor.admin() && lockedBy(p).equals(reason) ? null : reason;
     }
 
     /** Taking or dropping the owner lock. */

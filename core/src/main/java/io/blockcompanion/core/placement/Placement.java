@@ -144,18 +144,16 @@ public final class Placement {
         moveTo(origin.add(dx, dy, dz));
     }
 
-    /**
-     * Turns the placement by {@code quarterTurns} clockwise (seen from above), keeping the box's centre where it was.
-     */
+    /** Turns the placement by {@code quarterTurns} clockwise (seen from above) around its {@link #aroundPivot pivot}. */
     public void rotate(int quarterTurns) {
         int steps = Math.floorMod(quarterTurns, 4);
         if (steps == 0) return;
-        keepCentre(() -> rotation = (rotation + steps) & 3);
+        aroundPivot(() -> rotation = (rotation + steps) & 3);
     }
 
     /** Mirrors the schematic across its own X axis (east and west swap before rotating), keeping the box in place. */
     public void toggleMirror() {
-        keepCentre(() -> mirrored = !mirrored);
+        aroundPivot(() -> mirrored = !mirrored);
     }
 
     /** Sets rotation and mirror directly (restoring a saved placement): the origin stays as given. */
@@ -166,16 +164,23 @@ public final class Placement {
         version++;
     }
 
-    private void keepCentre(Runnable change) {
-        Box before = worldBox();
-        // Doubled centre keeps the arithmetic in integers.
-        int cx2 = before.minX() + before.maxX(), cz2 = before.minZ() + before.maxZ();
+    /**
+     * Turns or mirrors around one fixed point of the schematic, so it never drifts: every way back to an orientation
+     * lands on the same blocks. The point is the middle, squared off to the block grid: the middle of a block or a corner
+     * between four. With one odd and one even side the true middle is neither, and a quarter turn around it would need
+     * rounding (which is what drifts), so there it is half a block to the north. It is always the middle of the X axis,
+     * which keeps the box in place when mirroring.
+     */
+    private void aroundPivot(Runnable change) {
+        // In half blocks, to stay in integers. Both odd or both even: a corner or the middle of a block.
+        int px = sizeX - 1, pz = sizeZ - 1;
+        if (((px ^ pz) & 1) != 0) pz--;
+        BlockPos p = transform.apply(px, 0, pz);
+        int wx = 2 * (origin.x() - shift.x()) + p.x(), wz = 2 * (origin.z() - shift.z()) + p.z();
         change.run();
         recompute();
-        Box after = worldBox();
-        int nx = Math.floorDiv(cx2 - (after.sizeX() - 1), 2);
-        int nz = Math.floorDiv(cz2 - (after.sizeZ() - 1), 2);
-        origin = new BlockPos(nx, origin.y(), nz);
+        p = transform.apply(px, 0, pz);
+        origin = new BlockPos((wx - p.x()) / 2 + shift.x(), origin.y(), (wz - p.z()) / 2 + shift.z());
         version++;
     }
 }

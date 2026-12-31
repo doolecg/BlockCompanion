@@ -201,8 +201,11 @@ Before downloading, the client looks for a local file with the same hash and use
     broadcasts `PLACEMENT_UPDATE` with the editor set.
   - If refused, the server sends a `NOTICE` plus the placement as it stands, and the client snaps back.
   - `tick()` lets editing locks lapse and broadcasts the release. So does a `LOCK(EDIT, false)`, and so does the editor
-    logging out.
-- **Owner lock:** `LOCK(OWNER, true/false)`. Once locked, only the owner or an admin can move or delete the placement.
+    logging out. The client sends that release one second after its last move, so the time limit only matters for a
+    client that doesn't.
+- **Owner lock:** `LOCK(OWNER, true/false)`. Once locked, only the owner can move the placement (an admin
+  unlocks it first), and only the owner or an admin can delete it. Locking ends someone else's editing lock at once. The
+  owner's client sends it when they lock or unlock their own copy against moving.
 - **Delete:** `PLACEMENT_DELETE` removes the placement and broadcasts `PLACEMENT_REMOVED`.
 - **Deleting a schematic:** `SCHEMATIC_DELETE` removes a schematic. The uploader can do it once no one else has a
   placement of it; an admin can do it at any time, and that also removes the placements.
@@ -211,7 +214,7 @@ The lock rules live in `LockRules`. Each rule returns null when the action is al
 
 | Action | Who may do it |
 |---|---|
-| Move or delete | Needs `place` (or `admin`). Refused if someone else holds an unexpired editing lock, admins included; they can drop the lock first. Refused if the placement is owner-locked and the player is neither the owner nor an admin. |
+| Move or delete | Needs `place` (or `admin`). Refused if someone else holds an unexpired editing lock, admins included; they can drop the lock first. Refused if the placement is owner-locked and the player isn't the owner; an admin may still delete it, and unlocks it to move it. |
 | Lock or unlock | The owner, with `lock`; or an admin. |
 | Drop an editing lock | The holder, or an admin. |
 
@@ -330,7 +333,7 @@ Config keys, with their defaults:
 | `playerQuotaKb` | 65536 | bytes each player may keep uploaded |
 | `totalQuotaKb` | 1048576 | bytes the whole shared space may hold |
 | `maxPlacementsPerPlayer` | 32 | shared placements per player |
-| `editLockSeconds` | 10 | an editing lock lapses this long after the last move |
+| `editLockSeconds` | 3 | an editing lock lapses this long after the last move |
 | `uploadTimeoutSeconds` | 600 | how long an unfinished upload is kept |
 | `chunksPerTick` | 4 | download chunks sent to each player per tick |
 | `allowAutoPlace` | true | announced to clients (Milestone 3) |

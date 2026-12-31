@@ -81,7 +81,8 @@ public final class LibraryScreen extends Screen {
     }
 
     private static final String LOCK_TIP = "Click to step through: Off (scroll moves and turns it), Position (it can't be moved), "
-            + "In place (it can't be moved, turned or mirrored), Everything (the layer view is locked too).";
+            + "In place (it can't be moved, turned or mirrored), Everything (the layer view is locked too). "
+            + "If you shared it, nobody else can move it either.";
 
     private static boolean lastServer;
 
@@ -339,13 +340,13 @@ public final class LibraryScreen extends Screen {
         });
         turnButton = Ui.button("Turn 90°", "Turns it a quarter clockwise.", b -> {
             LoadedPlacement lp = shownPlacement();
-            if (lp == null || lp.locked(PlacementLock.ROTATION)) return;
+            if (lp == null || lp.locked(PlacementLock.ROTATION) || BlockCompanionClient.heldByOther(lp) != null) return;
             lp.placement.rotate(1);
             BlockCompanionClient.changed(lp);
         });
         mirrorButton = Ui.button("Mirror", "Mirrors it left to right.", b -> {
             LoadedPlacement lp = shownPlacement();
-            if (lp == null || lp.locked(PlacementLock.MIRROR)) return;
+            if (lp == null || lp.locked(PlacementLock.MIRROR) || BlockCompanionClient.heldByOther(lp) != null) return;
             lp.placement.toggleMirror();
             BlockCompanionClient.changed(lp);
         });
@@ -494,9 +495,10 @@ public final class LibraryScreen extends Screen {
         if (!any) return;
         LockPreset lock = LockPreset.of(lp.locks);
         lockButton.setMessage(Component.literal("Lock: ").append(Component.literal(lock.label).withColor(lock == LockPreset.NONE ? Ui.TEXT : Ui.INFO)));
-        hereButton.active = BlockCompanionClient.here(lp) && !lp.locked(PlacementLock.POSITION);
-        turnButton.active = !lp.locked(PlacementLock.ROTATION);
-        mirrorButton.active = !lp.locked(PlacementLock.MIRROR);
+        boolean held = BlockCompanionClient.heldByOther(lp) != null;
+        hereButton.active = BlockCompanionClient.here(lp) && !held && !lp.locked(PlacementLock.POSITION);
+        turnButton.active = !held && !lp.locked(PlacementLock.ROTATION);
+        mirrorButton.active = !held && !lp.locked(PlacementLock.MIRROR);
         if (viewButton != null) {
             viewButton.setMessage(Component.literal("View: " + BlockCompanionClient.viewName(lp)));
             liveButton.setMessage(Component.literal("Live: ").append(Component.literal(lp.live ? "On" : "Off").withColor(lp.live ? Ui.GOOD : Ui.TEXT)));

@@ -358,12 +358,37 @@ class SyncServerTest {
         send(alice, new Message.Lock(id, Message.LockKind.OWNER, true));
         assertThat(bob.last(Message.PlacementUpdate.class).placement().locked()).isTrue();
 
+        PlacementPose elsewhere = new PlacementPose("minecraft:overworld", 1, 64, 1, 0, false);
+        send(admin, new Message.PlacementMove(id, elsewhere));
+        assertThat(admin.last(Message.Notice.class).message()).contains("locked by Alice");
+        assertThat(server.store().placement(id).pose()).isEqualTo(POSE);
+
         send(bob, new Message.PlacementDelete(id));
         assertThat(bob.last(Message.Notice.class).message()).contains("locked by Alice");
         assertThat(server.store().placement(id)).isNotNull();
 
         send(admin, new Message.PlacementDelete(id));
         assertThat(bob.last(Message.PlacementRemoved.class).id()).isEqualTo(id);
+    }
+
+    @Test
+    void lockingStopsWhoeverIsMovingItAtOnce() {
+        join(alice);
+        join(bob);
+        byte[] f = ChunksTest.random(500, 21);
+        upload(alice, 1, "a.nbt", f);
+        UUID id = share(alice, Hashes.sha256(f));
+        PlacementPose moved = new PlacementPose("minecraft:overworld", 5, 64, 5, 0, false);
+        send(bob, new Message.PlacementMove(id, moved));
+        send(alice, new Message.Lock(id, Message.LockKind.OWNER, true));
+        SharedPlacement now = bob.last(Message.PlacementUpdate.class).placement();
+        assertThat(now.locked()).isTrue();
+        assertThat(now.editor()).isNull();
+        send(bob, new Message.PlacementMove(id, POSE));
+        assertThat(bob.last(Message.Notice.class).message()).contains("locked by Alice");
+        // The owner needn't wait for Bob's editing lock to lapse.
+        send(alice, new Message.PlacementMove(id, POSE));
+        assertThat(server.store().placement(id).pose()).isEqualTo(POSE);
     }
 
     @Test

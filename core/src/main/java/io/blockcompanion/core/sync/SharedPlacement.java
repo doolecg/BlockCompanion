@@ -13,7 +13,7 @@ import java.util.UUID;
  * @param name       the schematic's file name, for display
  * @param dimension  dimension id, e.g. {@code minecraft:overworld}
  * @param owner      who created it
- * @param locked     owner lock: only the owner and admins may move or delete it
+ * @param locked     owner lock: only the owner may move it, and only the owner and admins may delete it
  * @param editor     who holds the temporary editing lock (is moving it right now), or null
  * @param editorName their name, empty when nobody edits
  * @param revision   bumped on every change, so late updates can be told from new ones

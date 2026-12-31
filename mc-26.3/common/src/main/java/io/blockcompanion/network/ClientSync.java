@@ -153,6 +153,12 @@ public final class ClientSync {
         }
 
         @Override
+        public boolean lockedInPlace() {
+            LoadedPlacement lp = target();
+            return lp != null && lp.locked(io.blockcompanion.core.placement.PlacementLock.POSITION);
+        }
+
+        @Override
         public void apply(PlacementPose pose) {
             LoadedPlacement lp = target();
             if (lp == null) return;

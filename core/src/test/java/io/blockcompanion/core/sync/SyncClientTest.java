@@ -33,6 +33,11 @@ class SyncClientTest {
         PlacementPose pose;
         long version;
         String dimension = "minecraft:overworld";
+        boolean lockedInPlace;
+
+        public boolean lockedInPlace() {
+            return lockedInPlace;
+        }
 
         public Loaded current() {
             return name == null || !pose.dimension().equals(dimension) ? null : new Loaded(name, pose, version);
@@ -248,6 +253,130 @@ class SyncClientTest {
         settle();
         assertThat(bob.model.pose).isEqualTo(before);
         assertThat(bob.notices).anyMatch(n -> n.contains("locked by Alice"));
+    }
+
+    /** Alice shares a placement and Bob follows it. */
+    private UUID shareWithBob() {
+        alice.storage.files.put("a.nbt", ChunksTest.random(3_000, 40));
+        alice.model.load("a.nbt", pose(1));
+        alice.client.sendHello();
+        bob.client.sendHello();
+        settle();
+        alice.client.shareCurrent();
+        settle();
+        UUID id = alice.client.linked();
+        bob.client.load(id);
+        settle();
+        return id;
+    }
+
+    private static PlacementPose pose(int x) {
+        return new PlacementPose("minecraft:overworld", x, 64, 0, 0, false);
+    }
+
+    private void ticks(int n) {
+        for (int i = 0; i < n; i++) {
+            alice.client.tick();
+            bob.client.tick();
+            server.tick();
+            while (!network.isEmpty()) network.poll().run();
+        }
+    }
+
+    /** A second after the last move the others may move it: nobody waits for the server's timeout. */
+    @Test
+    void editingEndsSoonAfterTheLastMove() {
+        UUID id = shareWithBob();
+        alice.model.playerMoves(pose(5));
+        ticks(10);
+        assertThat(bob.client.placement(id).editor()).isEqualTo(alice.id);
+        assertThat(bob.client.moveRefusal()).contains("Alice is moving");
+        alice.model.playerMoves(pose(6));
+        ticks(15);
+        // Still moving now and then: hers.
+        assertThat(bob.client.placement(id).editor()).isEqualTo(alice.id);
+        ticks(10);
+        assertThat(bob.client.placement(id).editor()).isNull();
+        assertThat(bob.client.moveRefusal()).isNull();
+        bob.model.playerMoves(pose(9));
+        ticks(10);
+        assertThat(alice.model.pose).isEqualTo(pose(9));
+    }
+
+    /** The news of our own release must not undo a move made while it was on its way. */
+    @Test
+    void movingAgainWhileTheReleaseIsOnItsWayIsKept() {
+        UUID id = shareWithBob();
+        alice.model.playerMoves(pose(5));
+        ticks(3);
+        while (network.isEmpty()) alice.client.tick();
+        alice.model.playerMoves(pose(7));
+        for (int i = 0; i < 6; i++) alice.client.tick();
+        ticks(10);
+        assertThat(alice.model.pose).isEqualTo(pose(7));
+        assertThat(bob.model.pose).isEqualTo(pose(7));
+        assertThat(server.store().placement(id).pose()).isEqualTo(pose(7));
+    }
+
+    /** Stopping to follow ends the editing at once. */
+    @Test
+    void unlinkingEndsEditing() {
+        UUID id = shareWithBob();
+        alice.model.playerMoves(pose(5));
+        ticks(6);
+        alice.client.unlink();
+        ticks(1);
+        assertThat(bob.client.placement(id).editor()).isNull();
+    }
+
+    /** Locking your own copy of what you share locks it for everyone; unlocking frees it. */
+    @Test
+    void theOwnersOwnLockHoldsForEveryone() {
+        UUID id = shareWithBob();
+        alice.model.lockedInPlace = true;
+        ticks(3);
+        assertThat(bob.client.placement(id).locked()).isTrue();
+        assertThat(bob.client.moveRefusal()).contains("locked by Alice");
+        assertThat(alice.client.moveRefusal()).isNull();
+        bob.model.playerMoves(pose(9));
+        ticks(10);
+        assertThat(bob.model.pose).isEqualTo(pose(1));
+        assertThat(alice.model.pose).isEqualTo(pose(1));
+        // Someone else's own lock is only theirs.
+        bob.model.lockedInPlace = true;
+        ticks(3);
+        bob.model.lockedInPlace = false;
+        ticks(3);
+        assertThat(bob.client.placement(id).locked()).isTrue();
+        alice.model.lockedInPlace = false;
+        ticks(3);
+        assertThat(bob.client.placement(id).locked()).isFalse();
+    }
+
+    @Test
+    void sharingALockedPlacementSharesItLocked() {
+        alice.model.lockedInPlace = true;
+        UUID id = shareWithBob();
+        assertThat(bob.client.placement(id).locked()).isTrue();
+    }
+
+    /** Locked while Bob is in the middle of moving it: his copy goes back to where everyone sees it. */
+    @Test
+    void lockingWhileSomeoneMovesItStopsThem() {
+        UUID id = shareWithBob();
+        bob.model.playerMoves(pose(5));
+        ticks(6);
+        alice.model.lockedInPlace = true;
+        bob.model.playerMoves(pose(6));
+        ticks(10);
+        PlacementPose shared = server.store().placement(id).pose();
+        assertThat(server.store().placement(id).locked()).isTrue();
+        bob.model.playerMoves(pose(8));
+        ticks(10);
+        assertThat(server.store().placement(id).pose()).isEqualTo(shared);
+        assertThat(bob.model.pose).isEqualTo(shared);
+        assertThat(alice.model.pose).isEqualTo(shared);
+        assertThat(bob.client.placement(id).editor()).isNull();
     }
 
     @Test

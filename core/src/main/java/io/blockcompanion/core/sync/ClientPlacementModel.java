@@ -26,6 +26,11 @@ public interface ClientPlacementModel {
      */
     String load(String libraryName, PlacementPose pose);
 
+    /** Whether the player locked the followed placement against moving. */
+    default boolean lockedInPlace() {
+        return false;
+    }
+
     /** Moves, turns and mirrors the loaded placement to {@code pose} (someone else changed it). */
     void apply(PlacementPose pose);
 

@@ -62,6 +62,45 @@ class PlacementTest {
         assertThat(p.worldBox()).isEqualTo(before);
     }
 
+    /** Turning and mirroring go around one fixed point, so any way back to the same orientation is the same place. */
+    @Test
+    void turningNeverDrifts() {
+        for (int sx = 1; sx <= 6; sx++) {
+            for (int sz = 1; sz <= 6; sz++) {
+                Structure s = new Structure();
+                s.set(0, 0, 0, BlockState.parse("stone"));
+                s.set(sx - 1, 0, sz - 1, BlockState.parse("stone"));
+                Placement p = new Placement("s", s, new BlockPos(-7, 3, 12));
+                java.util.Map<String, BlockPos> seen = new java.util.HashMap<>();
+                java.util.Random r = new java.util.Random(sx * 31L + sz);
+                for (int i = 0; i < 400; i++) {
+                    BlockPos before = seen.putIfAbsent(p.rotation() + " " + p.mirrored(), p.origin());
+                    if (before != null) assertThat(p.origin()).as(sx + "x" + sz + " step " + i).isEqualTo(before);
+                    switch (r.nextInt(3)) {
+                        case 0 -> p.rotate(1);
+                        case 1 -> p.rotate(-1);
+                        default -> p.toggleMirror();
+                    }
+                }
+                assertThat(seen).hasSize(8);
+            }
+        }
+    }
+
+    /** With an odd and an even side the point is the middle block, which keeps its place through all four turns. */
+    @Test
+    void thePivotBlockStaysPut() {
+        Structure s = new Structure();
+        s.set(0, 0, 0, BlockState.parse("stone"));
+        s.set(4, 0, 7, BlockState.parse("stone"));
+        Placement p = new Placement("s", s, new BlockPos(100, 64, 200));
+        BlockPos pivot = p.toWorld(2, 0, 3);
+        for (int i = 0; i < 4; i++) {
+            p.rotate(1);
+            assertThat(p.toWorld(2, 0, 3)).isEqualTo(pivot);
+        }
+    }
+
     @Test
     void mirrorFlipsEastWest() {
         Placement p = new Placement("s", sample(), BlockPos.ORIGIN);

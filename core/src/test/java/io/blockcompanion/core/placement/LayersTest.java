@@ -39,8 +39,36 @@ class LayersTest {
         l.step(-1, 5);
         assertThat(l.level()).isEqualTo(3);
         assertThat(l.isVisible(4)).isFalse();
-        for (int i = 0; i < 10; i++) l.step(-1, 5);
+        for (int i = 0; i < 3; i++) l.step(-1, 5);
         assertThat(l.level()).isZero();
+        // Past the bottom: back to the top, which is the full view.
+        l.step(-1, 5);
+        assertThat(l.showsAll()).isTrue();
+        l.step(-1, 5);
+        assertThat(l.level()).isEqualTo(3);
+    }
+
+    @Test
+    void singleLevelLoopsBothWays() {
+        Layers l = new Layers();
+        l.set(0, Layers.Mode.SINGLE);
+        l.step(-1, 5);
+        assertThat(l.level()).isEqualTo(4);
+        l.step(1, 5);
+        assertThat(l.level()).isZero();
+    }
+
+    @Test
+    void finishingTheTopLevelDoesNotLoopToTheBottom() {
+        Layers l = new Layers();
+        l.set(3, Layers.Mode.SINGLE);
+        l.advance(5);
+        assertThat(l.level()).isEqualTo(4);
+        l.advance(5);
+        assertThat(l.level()).isEqualTo(4);
+        l.set(4, Layers.Mode.BUILD_UP);
+        l.advance(5);
+        assertThat(l.showsAll()).isTrue();
     }
 
     @Test
@@ -52,8 +80,7 @@ class LayersTest {
         assertThat(l.isVisible(1)).isFalse();
         assertThat(l.isVisible(2)).isTrue();
         assertThat(l.isVisible(3)).isFalse();
-        // In single mode, stepping up at the top stays at the top.
-        for (int i = 0; i < 5; i++) l.step(1, 5);
+        for (int i = 0; i < 2; i++) l.step(1, 5);
         assertThat(l.level()).isEqualTo(4);
         assertThat(l.describe(70)).isEqualTo("Layer 5 (Y 70)");
         l.toggleMode(0, 5);

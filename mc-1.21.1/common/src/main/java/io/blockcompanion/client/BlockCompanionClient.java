@@ -409,8 +409,19 @@ public final class BlockCompanionClient {
         checkOverlaps();
     }
 
-    /** True (and says so) when {@code what} is locked on the placement. */
+    /** Why someone else keeps this shared placement from being moved (their lock, or they are moving it), or null. */
+    public static String heldByOther(LoadedPlacement lp) {
+        io.blockcompanion.core.sync.SyncClient sync = io.blockcompanion.network.ClientSync.client();
+        return sync == null || lp == null || lp != sharedLink() ? null : sync.moveRefusal();
+    }
+
+    /** True (and says so) when {@code what} is locked on the placement, by the player or by someone it is shared with. */
     private static boolean refuse(LoadedPlacement lp, PlacementLock what) {
+        String held = what == PlacementLock.LAYERS ? null : heldByOther(lp);
+        if (held != null) {
+            actionBar(held);
+            return true;
+        }
         if (!lp.locked(what)) return false;
         actionBar(lp.shortName() + ": " + what.label + " is locked (" + keyName("lock") + " or the schematic list unlocks it)");
         return true;
@@ -530,7 +541,7 @@ public final class BlockCompanionClient {
                 } else if (c.levelCompleted() && lp.layers.isVisible(c.level())) {
                     EFFECTS.levelDone(mc.level, lp.placement.worldBox(), c.level());
                     if (config.autoAdvanceLayer && !lp.layers.showsAll() && c.level() == lp.layers.level() && !lp.locked(PlacementLock.LAYERS)) {
-                        lp.layers.step(1, lp.placement.localSizeY());
+                        lp.layers.advance(lp.placement.localSizeY());
                         changed(lp);
                         actionBar(lp.layers.showsAll() ? "All layers" : "On to layer " + (lp.layers.level() + 1));
                     }
@@ -1360,7 +1371,7 @@ public final class BlockCompanionClient {
     /** A placement's box: locked ones stay blue, then looked at, selected, and the rest faint grey. */
     private static void renderBox(LoadedPlacement lp, Matrix4f modelView, Matrix4f projection, Vec3 cam) {
         Palette colors = config.colors;
-        boolean locked = lp.locks.containsAll(PlacementLock.IN_PLACE);
+        boolean locked = lp.locks.containsAll(PlacementLock.IN_PLACE) || heldByOther(lp) != null;
         // Looking at the selection in front of it, the placement isn't the box looked at.
         boolean looked = lp == hovered && selectionHover == null;
         int rgb = locked ? colors.get(Palette.Entry.BOX_LOCKED)

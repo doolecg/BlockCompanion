@@ -30,7 +30,7 @@ public final class SyncConfig {
     public long totalQuota = 1024L * 1024 * 1024;
     public int maxPlacementsPerPlayer = 32;
     /** An editing lock lapses this long after its holder's last move. */
-    public int editLockSeconds = 10;
+    public int editLockSeconds = 3;
     /** An unfinished upload is forgotten after this long without a chunk. */
     public int uploadTimeoutSeconds = 600;
     /** Download chunks sent to each player per server tick (16 KiB each). */

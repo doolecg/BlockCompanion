@@ -533,7 +533,15 @@ public final class SyncServer {
         String reason;
         if (l.kind() == Message.LockKind.OWNER) {
             reason = LockRules.canOwnerLock(p, actor);
-            if (reason == null && p.locked() != l.acquire()) putAndBroadcast(p.withLocked(l.acquire()));
+            if (reason == null && p.locked() != l.acquire()) {
+                SharedPlacement changed = p.withLocked(l.acquire());
+                // Locked while someone else moves it: they are done, and the owner needn't wait for their editing lock.
+                if (l.acquire() && p.editor() != null && !p.editor().equals(p.owner())) {
+                    editExpiry.remove(p.id());
+                    changed = changed.withEditor(null, "");
+                }
+                putAndBroadcast(changed);
+            }
         } else if (l.acquire()) {
             reason = LockRules.canModify(p, actor, expiry(p.id()), now);
             if (reason == null) {

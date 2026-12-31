@@ -86,7 +86,8 @@ release has one jar per loader and Minecraft version:
   in the info panel and the tool panel, and the settings' **More** page. Nothing is switched off in Simple.
 - **Locking:** so a schematic can't be knocked out of place: **Position**, **In place** (position, turning and
   mirroring) or **Everything** (the layer view too), with the **Lock** button (each click steps to the next) or with **Y** on the box you look at. A locked box
-  has a blue outline, and scrolling or **M** on it says what is locked.
+  has a blue outline, and scrolling or **M** on it says what is locked. Locking a schematic you shared on a server locks
+  it for everyone: nobody else can move, turn or mirror it until you unlock it.
 - **Whole projects:** a `.bdproj` loads as one schematic: its visible layers merged, each with its own offset, rotation
   and mirror as in BlockDesigner. Hidden layers are left out. Hover a project in the list to see its layers.
 - **Save from the world:** hold a **stick**, **Alt+left-click** one corner and **Alt+right-click** the opposite one (or
@@ -180,7 +181,8 @@ release has one jar per loader and Minecraft version:
   such as Bring here, work either way; the Building tab can switch the rule off.)
 - **Look at a box** (it turns yellow; the selected one is white) with the stick in hand, then **Shift+scroll** moves it
   one block per notch along the axis of the face you're looking at: scrolling up pushes it away from you, down pulls it
-  closer. **Ctrl+scroll** turns it 90° (up clockwise). Plain scroll changes the hotbar as usual.
+  closer. **Ctrl+scroll** turns it 90° (up clockwise) around a fixed point in its middle, so it never drifts: four turns
+  bring it back to the same blocks. Plain scroll changes the hotbar as usual.
 - The stick has two **modes** for Shift+scroll: **Move** and **Mirror** (any notch flips it). **Ctrl+Shift+scroll**
   switches between them; the tool panel shows the current one, and it is remembered. Turning works in either mode.
 - **V** cycles the view of the schematic you look at (or the selected one): everything, layers up to here, this layer
@@ -209,7 +211,7 @@ release has one jar per loader and Minecraft version:
 
 - **PgUp / PgDn** step through the levels of the box you look at (or the selected one), like BlockDesigner's slice view. By default levels **build up** (the current
   one and everything below it); **Insert** switches to **one level** at a time. While you're not seeing them all, the
-  corner shows the current level and how far it is built. Finishing the current level steps to the next one.
+  corner shows the current level and how far it is built. Both keys loop: past the bottom level you are back at the top. Finishing the current level steps to the next one.
 
 <p align="center">
   <img src="docs/images/promo/07-layers.jpg" alt="The cottage built up to its third layer" width="760">

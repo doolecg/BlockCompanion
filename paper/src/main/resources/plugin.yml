@@ -27,7 +27,7 @@ permissions:
     description: Start AutoBuild, which builds a placement from your linked chests (for free in creative).
     default: op
   blockcompanion.admin:
-    description: Ignore locks, delete anything, no per-player quota, reload the config.
+    description: Unlock and delete anything, no per-player quota, reload the config.
     default: op
     children:
       blockcompanion.use: true

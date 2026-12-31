@@ -56,19 +56,27 @@ public final class Layers {
 
     /**
      * PgUp ({@code dir > 0}) / PgDn ({@code dir < 0}) for a schematic {@code height} levels tall. From the full view, up
-     * starts at the bottom level and down hides the top one; building up past the top returns to the full view.
+     * starts at the bottom level and down hides the top one. Both loop: building up, past either end is the full view;
+     * one level at a time, past one end is the other.
      */
     public void step(int dir, int height) {
         if (height <= 0 || dir == 0) return;
         int max = height - 1;
         if (level == null) {
             level = clamp(dir > 0 ? 0 : mode == Mode.SINGLE ? max : max - 1, max);
-        } else if (mode == Mode.BUILD_UP && dir > 0 && level + 1 > max) {
-            level = null;
         } else {
-            level = clamp(level + Integer.signum(dir), max);
+            int next = level + Integer.signum(dir);
+            boolean past = next < 0 || next > max;
+            if (!past) level = next;
+            else level = mode == Mode.BUILD_UP ? null : Integer.valueOf(next < 0 ? max : 0);
         }
         version++;
+    }
+
+    /** On to the next level when the current one is finished; one level at a time, the top one stays. */
+    public void advance(int height) {
+        if (level != null && mode == Mode.SINGLE && level >= height - 1) return;
+        step(1, height);
     }
 
     /**

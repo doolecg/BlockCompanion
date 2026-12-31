@@ -31,7 +31,9 @@ class LockRulesTest {
     void ownerLockKeepsOthersOut() {
         SharedPlacement locked = p(true, null);
         assertThat(LockRules.canModify(locked, owner, 0, 100)).isNull();
-        assertThat(LockRules.canModify(locked, admin, 0, 100)).isNull();
+        // Admins too: they unlock it first. Deleting is theirs without that.
+        assertThat(LockRules.canModify(locked, admin, 0, 100)).contains("locked by Owner");
+        assertThat(LockRules.canDelete(locked, admin, 0, 100)).isNull();
         assertThat(LockRules.canModify(locked, other, 0, 100)).contains("locked by Owner");
         assertThat(LockRules.canDelete(locked, other, 0, 100)).isNotNull();
     }
