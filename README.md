@@ -389,8 +389,7 @@ Everything is also in `config/blockcompanion.properties` (written with the defau
 
 ## Building from source
 
-You need a JDK to run Gradle (this repository points `org.gradle.java.home` in `gradle.properties` at a Temurin 26;
-change it to yours). Gradle downloads the JDKs the modules compile with (21 for the core, the Paper plugin and
+You need JDK 25 or newer to run Gradle (the one in `JAVA_HOME`). Gradle downloads the JDKs the modules compile with (21 for the core, the Paper plugin and
 Minecraft 1.21.1, 25 for 26.x) through the Foojay toolchain resolver. Then:
 
 ```
